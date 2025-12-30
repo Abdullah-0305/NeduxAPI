@@ -1,0 +1,28 @@
+package com.neduxapi.apinedux.entities;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "compose")
+@Getter @Setter
+public class Compose {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "id_club")
+    private ClubAsso club;
+
+    @ManyToOne
+    @JoinColumn(name = "id_utilisateur_etudiant")
+    private Etudiant etudiant;
+
+    private String role;
+    private LocalDate dateAdhesion;
+    private String statut;
+}

@@ -1,0 +1,31 @@
+package com.neduxapi.apinedux.entities;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "utilisateur")
+@Inheritance(strategy = InheritanceType.JOINED) // Stratégie pour le triangle jaune
+@DiscriminatorColumn(name = "type_utilisateur") // Colonne technique pour différencier les profils
+@Getter @Setter
+@NoArgsConstructor
+public class Utilisateur {
+
+    @Id
+    @Column(name = "id_utilisateur", length = 50)
+    private String idUtilisateur;
+
+    @Column(nullable = false, length = 50)
+    private String nom;
+
+    @Column(nullable = false, length = 50)
+    private String prenom;
+
+    @Column(nullable = false)
+    private String motDePasse;
+
+    @Column(nullable = false, unique = true, length = 50)
+    private String nomUtilisateur;
+}
