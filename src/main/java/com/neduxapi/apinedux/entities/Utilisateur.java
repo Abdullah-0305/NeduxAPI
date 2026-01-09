@@ -14,8 +14,9 @@ import lombok.NoArgsConstructor;
 public class Utilisateur {
 
     @Id
-    @Column(name = "id_utilisateur", length = 50)
-    private String idUtilisateur;
+    @Column(name = "id_utilisateur")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idUtilisateur;
 
     @Column(nullable = false, length = 50)
     private String nom;

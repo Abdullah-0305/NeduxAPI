@@ -12,7 +12,7 @@ public class Evalue {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // ID technique pour faciliter la gestion JPA
+    private Integer id; // ID technique pour faciliter la gestion JPA
 
     @ManyToOne
     @JoinColumn(name = "id_ressources")
