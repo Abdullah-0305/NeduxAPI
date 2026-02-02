@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.services;
 
+import com.neduxapi.apinedux.entities.Admin;
 import com.neduxapi.apinedux.entities.Etudiant;
 import com.neduxapi.apinedux.repositories.EtudiantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,5 +33,17 @@ public class EtudiantService {
         return etudiantRepository.findAll().stream()
                 .filter(e -> e.getClasse() != null && e.getClasse().getIdClasse().equals(idClasse))
                 .toList();
+    }
+
+    public List<Etudiant> findAll() {
+        return etudiantRepository.findAll();
+    }
+
+    public Etudiant findById(Integer id) {
+        return etudiantRepository.findById(id).orElse(null);
+    }
+
+    public void delete(Integer id) {
+        etudiantRepository.deleteById(id);
     }
 }

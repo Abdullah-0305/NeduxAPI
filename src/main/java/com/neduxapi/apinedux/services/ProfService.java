@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.services;
 
+import com.neduxapi.apinedux.entities.Etudiant;
 import com.neduxapi.apinedux.entities.Prof;
 import com.neduxapi.apinedux.repositories.ProfRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,5 +28,17 @@ public class ProfService {
         return profRepository.findAll().stream()
                 .filter(p -> specialite.equals(p.getSpecialite()))
                 .toList();
+    }
+
+    public List<Prof> findAll() {
+        return profRepository.findAll();
+    }
+
+    public Prof findById(Integer id) {
+        return profRepository.findById(id).orElse(null);
+    }
+
+    public void delete(Integer id) {
+        profRepository.deleteById(id);
     }
 }
