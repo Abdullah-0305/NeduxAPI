@@ -19,6 +19,11 @@ public class EtudiantService {
         String passwordClair = etudiant.getMotDePasse();
         String passwordCrypte = passwordEncoder.encode(passwordClair);
         etudiant.setMotDePasse(passwordCrypte);
+
+        if (etudiant.getNumeroEtudiant() == null) {
+            etudiant.setNumeroEtudiant("ETU-" + System.currentTimeMillis());
+        }
+
         return etudiantRepository.save(etudiant);
     }
 

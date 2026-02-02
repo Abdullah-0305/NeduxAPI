@@ -24,9 +24,15 @@ public class Utilisateur {
     @Column(nullable = false, length = 50)
     private String prenom;
 
+    @Column(nullable = false, length = 50)
+    private String mail;
+
     @Column(nullable = false)
     private String motDePasse;
 
     @Column(nullable = false, unique = true, length = 50)
     private String nomUtilisateur;
+
+    @Column(nullable = false, length = 50)
+    private String CodeEtablissement;
 }
