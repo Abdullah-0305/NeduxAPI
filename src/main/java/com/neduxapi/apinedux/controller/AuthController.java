@@ -11,6 +11,11 @@ import com.neduxapi.apinedux.services.AdminService;
 import com.neduxapi.apinedux.services.EtudiantService;
 import com.neduxapi.apinedux.services.ProfService;
 import com.neduxapi.apinedux.services.UtilisateurService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,12 +26,12 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin("*") // Pour autoriser ton futur front-end
+@CrossOrigin("*")
+@Tag(name = "Authentification", description = "Endpoints pour l'inscription et la connexion des utilisateurs")
 public class AuthController {
 
     @Autowired
     private UtilisateurService utilisateurService;
-
     @Autowired
     private EtudiantService etudiantService;
     @Autowired
@@ -36,23 +41,29 @@ public class AuthController {
     @Autowired
     private JwtService jwtService;
 
+    @Operation(
+            summary = "Connexion utilisateur",
+            description = "Vérifie les identifiants et génère un token JWT en cas de succès.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Connexion réussie",
+                            content = @Content(schema = @Schema(implementation = Map.class))),
+                    @ApiResponse(responseCode = "401", description = "Identifiants invalides")
+            }
+    )
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         try {
-            // 1. Vérifier les identifiants via ton service utilisateur
             Utilisateur user = utilisateurService.login(
                     loginRequest.getUsername(),
                     loginRequest.getPassword()
             );
 
-            // 2. Générer le token si le login est OK
             String token = jwtService.generateToken(user.getNomUtilisateur());
 
-            // 3. Renvoyer une réponse propre
             Map<String, Object> response = new HashMap<>();
             response.put("token", token);
             response.put("username", user.getNomUtilisateur());
-            response.put("type", user.getClass().getSimpleName()); // Renvoie "Etudiant", "Prof", etc.
+            response.put("type", user.getClass().getSimpleName());
 
             return ResponseEntity.ok(response);
         } catch (RuntimeException e) {
@@ -60,6 +71,15 @@ public class AuthController {
         }
     }
 
+    @Operation(
+            summary = "Inscription d'un nouvel utilisateur",
+            description = "Crée un utilisateur (Etudiant, Prof ou Admin) selon le rôle spécifié dans la requête.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Utilisateur créé avec succès"),
+                    @ApiResponse(responseCode = "400", description = "Rôle invalide ou données manquantes"),
+                    @ApiResponse(responseCode = "500", description = "Erreur serveur lors de la création")
+            }
+    )
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
@@ -67,6 +87,7 @@ public class AuthController {
                 case "ETUDIANT":
                     Etudiant etu = new Etudiant();
                     mapCommonFields(request, etu);
+                    // N'oublie pas de mapper les champs spécifiques ici si besoin
                     return ResponseEntity.ok(etudiantService.save(etu));
 
                 case "PROF":
@@ -87,7 +108,6 @@ public class AuthController {
         }
     }
 
-    // Petite méthode utilitaire pour ne pas répéter le code
     private void mapCommonFields(RegisterRequest request, Utilisateur user) {
         user.setNom(request.getNom());
         user.setPrenom(request.getPrenom());
