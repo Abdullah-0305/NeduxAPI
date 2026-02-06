@@ -6,26 +6,30 @@ import lombok.Setter;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "evalue")
+@Table(name = "evaluations")
 @Getter @Setter
 public class Evalue {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id; // ID technique pour faciliter la gestion JPA
+    private Integer idEvalue;
+
+    // La valeur de la note (ex: 15.5)
+    private Double note;
+
+    // Pourcentage ou poids de cette évaluation précise (ex: un DS compte plus qu'un DM)
+    private Double coefficient;
+
+    private LocalDate dateEvaluation;
+
+    // Utile pour le découpage des bulletins
+    private Integer semestre;
 
     @ManyToOne
     @JoinColumn(name = "id_ressources")
     private Ressources ressource;
 
     @ManyToOne
-    @JoinColumn(name = "id_note")
-    private Notes note;
-
-    @ManyToOne
-    @JoinColumn(name = "id_utilisateur_etudiant")
+    @JoinColumn(name = "id_etudiant")
     private Etudiant etudiant;
-
-    private LocalDate dateEvaluation;
-    private Integer trimestre;
 }

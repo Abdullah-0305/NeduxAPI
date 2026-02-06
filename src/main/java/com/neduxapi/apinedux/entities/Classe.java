@@ -9,41 +9,28 @@ import java.util.List;
 @Table(name = "classes")
 @Getter @Setter
 public class Classe {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idClasse;
 
-    @Column(name = "nom_classe", length = 50)
-    private String nomClasse;
+    @Column(nullable = false)
+    private String nomClasse; // ex: "2ème année Groupe A"
 
-    @Column(length = 50)
     private String niveau;
 
-    private Integer effectif;
+    @ManyToOne
+    @JoinColumn(name = "id_filiere", nullable = false)
+    private Filiere filiere;
 
-    // Table de liaison ClasseAnnee du MLD
-    @ManyToMany
-    @JoinTable(
-            name = "classe_annee",
-            joinColumns = @JoinColumn(name = "id_classe"),
-            inverseJoinColumns = @JoinColumn(name = "id_annee")
-    )
-    private List<Annee> annees;
+    @ManyToOne
+    @JoinColumn(name = "id_annee", nullable = false)
+    private Annee annee;
 
-    // Lien inverse vers les étudiants
+    // Lien vers les étudiants pour la gestion des élèves
     @OneToMany(mappedBy = "classe")
     private List<Etudiant> etudiants;
 
-    @ManyToMany
-    @JoinTable(
-            name = "dispense",
-            joinColumns = @JoinColumn(name = "id_classe"),
-            inverseJoinColumns = @JoinColumn(name = "id_cours")
-    )
+    // AJOUT : Lien vers les cours pour générer l'emploi du temps par classe
+    @OneToMany(mappedBy = "classe")
     private List<Cours> cours;
-
-    @ManyToOne
-    @JoinColumn(name = "id_filiere") // Clé étrangère dans la table classes
-    private Filiere filiere;
 }

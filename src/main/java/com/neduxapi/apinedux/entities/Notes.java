@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "notes")
@@ -15,14 +16,23 @@ public class Notes {
     private Integer idNote;
 
     @Column(length = 50)
-    private String typeEvaluation;
+    private String typeEvaluation; // ex: "DS", "Interrogation", "TP"
 
-    @Column(length = 50)
-    private String nomDevoir;
+    @Column(length = 100)
+    private String nomDevoir; // ex: "DS de Java - Héritage"
 
-    private Integer note;
-    private Integer noteMax;
-    private String appreciation;
+    // Correction : Double pour autoriser les demi-points
+    private Double noteMax; // ex: 20
+
+    @Column(columnDefinition = "TEXT")
+    private String appreciation; //
+
     private LocalDate dateSaisie;
-    private Integer coefficient;
+
+    // Correction : Double pour les coefficients (ex: 1.5)
+    private Double coefficient;
+
+    // Lien inverse vers la table de liaison Evalue
+    @OneToMany(mappedBy = "note")
+    private List<Evalue> evaluationsEtudiants;
 }

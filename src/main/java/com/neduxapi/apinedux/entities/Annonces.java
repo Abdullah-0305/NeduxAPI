@@ -3,7 +3,7 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "annonces")
@@ -12,18 +12,30 @@ public class Annonces {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idAnnonce;
+
     private String titre;
+
+    @Column(columnDefinition = "TEXT")
     private String contenu;
-    private LocalDate datePublication;
-    private LocalDate dateExpiration;
-    private String priorite;
+
+    // Utilisation de LocalDateTime pour un tri précis sur le fil d'actualité
+    private LocalDateTime datePublication;
+    private LocalDateTime dateExpiration;
+
+    private String priorite; // ex: "Haute", "Normale"
+
+    // "cible" peut être un ID de classe, de filière ou "TOUS"
     private String cible;
 
     @ManyToOne
-    @JoinColumn(name = "id_utilisateur_admin")
-    private Admin admin;
+    @JoinColumn(name = "id_admin")
+    private Admin admin; // Pour les annonces administratives
 
     @ManyToOne
-    @JoinColumn(name = "id_utilisateur_prof")
-    private Prof prof;
+    @JoinColumn(name = "id_prof")
+    private Prof prof; // Les profs peuvent aussi communiquer avec leurs classes
+
+    @ManyToOne
+    @JoinColumn(name = "id_etablissement")
+    private Etablissement etablissement; // Lien racine pour NEDUX
 }

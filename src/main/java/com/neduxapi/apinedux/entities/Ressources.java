@@ -3,6 +3,7 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import java.util.List;
 
 @Entity
 @Table(name = "ressources")
@@ -13,8 +14,25 @@ public class Ressources {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idRessources;
 
-    @Column(length = 50)
-    private String titre;
+    @Column(length = 100, nullable = false)
+    private String titre; // ex: "Programmation Java Avancée"
 
+    @Column(columnDefinition = "TEXT")
     private String description;
+
+    // AJOUT : Indispensable pour le calcul des moyennes
+    private Double coefficient;
+
+    // AJOUT : Lien avec la filière comme demandé dans le cahier des charges
+    @ManyToOne
+    @JoinColumn(name = "id_filiere")
+    private Filiere filiere;
+
+    // Lien inverse vers les cours (EDT)
+    @OneToMany(mappedBy = "ressource")
+    private List<Cours> cours;
+
+    // Lien inverse vers les notes des étudiants
+    @OneToMany(mappedBy = "ressource")
+    private List<Evalue> evaluations;
 }

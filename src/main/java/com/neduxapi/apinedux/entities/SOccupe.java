@@ -1,6 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime; // Utilisation de LocalDateTime pour plus de précision
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,14 +14,17 @@ public class SOccupe {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name = "id_utilisateur_admin")
-    private Admin admin;
+    @JoinColumn(name = "id_admin", nullable = false)
+    private Admin admin; // Le secrétaire concerné
 
     @ManyToOne
-    @JoinColumn(name = "id_filiere")
-    private Filiere filiere;
+    @JoinColumn(name = "id_filiere", nullable = false)
+    private Filiere filiere; // La filière qu'il gère
 
-    private String typeAction;
-    private LocalDate dateAction;
-    private String description;
+    private String typeAction; // ex: "ATTRIBUTION_DROITS", "MODIF_EDT", "CREATION_RESSOURCE"
+
+    private LocalDateTime dateAction; // Pour savoir exactement quand l'action a eu lieu
+
+    @Column(columnDefinition = "TEXT")
+    private String description; // Détails de l'action pour l'audit
 }

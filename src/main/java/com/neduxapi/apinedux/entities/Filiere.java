@@ -3,39 +3,32 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.List;
 
 @Entity
-@Table(name = "filiere")
+@Table(name = "filieres")
 @Getter @Setter
 public class Filiere {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idFiliere;
 
-    @Column(name = "nom_filiere", length = 50)
-    private String nomFiliere;
+    @Column(nullable = false)
+    private String nomFiliere; // ex: "Génie Informatique"
 
-    @Column(name = "code_filiere", length = 50)
-    private String codeFiliere;
+    @ManyToOne
+    @JoinColumn(name = "id_etablissement", nullable = false)
+    private Etablissement etablissement;
 
-    private String description;
+    // Lien avec les administrateurs (secrétaires) qui gèrent cette filière
+    @OneToMany(mappedBy = "filiere")
+    private List<SOccupe> adminResponsables;
 
-    @ManyToMany
-    @JoinTable(
-            name = "alliene",
-            joinColumns = @JoinColumn(name = "id_filiere"),
-            inverseJoinColumns = @JoinColumn(name = "id_classe")
-    )
+    // Les classes (groupes) rattachées à ce parcours
+    @OneToMany(mappedBy = "filiere", cascade = CascadeType.ALL)
     private List<Classe> classes;
 
-    @ManyToMany
-    @JoinTable(
-            name = "contient",
-            joinColumns = @JoinColumn(name = "id_filiere"),
-            inverseJoinColumns = @JoinColumn(name = "id_ressources")
-    )
+    // AJOUT : Les ressources (matières/modules) spécifiques à cette filière
+    @OneToMany(mappedBy = "filiere")
     private List<Ressources> ressources;
 }
