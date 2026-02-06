@@ -42,4 +42,8 @@ public class Classe {
             inverseJoinColumns = @JoinColumn(name = "id_cours")
     )
     private List<Cours> cours;
+
+    @ManyToOne
+    @JoinColumn(name = "id_filiere") // Clé étrangère dans la table classes
+    private Filiere filiere;
 }

@@ -9,5 +9,5 @@ import java.util.List;
 @Repository
 public interface ClasseRepository extends JpaRepository<Classe, Integer> {
     List<Classe> findByFiliere_IdFiliere(Integer idFiliere);
-    List<Classe> findByAnnee_IdAnnee(Integer idAnnee);
+    List<Classe> findByAnnees_IdAnnee(Integer idAnnee);
 }

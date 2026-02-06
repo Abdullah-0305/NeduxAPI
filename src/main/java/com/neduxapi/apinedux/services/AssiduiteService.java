@@ -31,6 +31,6 @@ public class AssiduiteService {
     }
 
     public List<Assiduite> findNonJustifiees(){
-        return assiduiteRepository.findByJustifieeFalse();
+        return assiduiteRepository.findByJustifieFalse();
     }
 }

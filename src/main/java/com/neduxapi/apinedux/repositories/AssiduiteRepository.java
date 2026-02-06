@@ -12,5 +12,5 @@ public interface AssiduiteRepository extends JpaRepository<Assiduite, Integer> {
     List<Assiduite> findByEtudiant_IdUtilisateur(Integer idEtudiant);
 
     // Trouve toutes les absences où le justificatif est absent
-    List<Assiduite> findByJustifieeFalse();
+    List<Assiduite> findByJustifieFalse();
 }

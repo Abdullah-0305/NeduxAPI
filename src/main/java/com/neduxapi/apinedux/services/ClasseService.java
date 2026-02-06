@@ -35,6 +35,6 @@ public class ClasseService {
     }
 
     public List<Classe> findByAnnee(Integer idAnnee){
-        return classeRepository.findByAnnee_IdAnnee(idAnnee);
+        return classeRepository.findByAnnees_IdAnnee(idAnnee);
     }
 }
