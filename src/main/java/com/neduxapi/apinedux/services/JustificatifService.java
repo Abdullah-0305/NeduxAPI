@@ -29,4 +29,12 @@ public class JustificatifService {
     public void deleteById(Integer id) {
         justificatifRepository.deleteById(id);
     }
+
+    public List<Justificatif> findByEtudiant(Integer idEtu){
+        return justificatifRepository.findByEtudiant_IdUtilisateur(idEtu);
+    }
+
+    public List<Justificatif> findByStatut(String statut){
+        return justificatifRepository.findByStatut(statut);
+    }
 }

@@ -1,8 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Salle;
-import com.neduxapi.apinedux.services.AnneeService;
 import com.neduxapi.apinedux.services.SalleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/salle")
+@RequestMapping("/api/salles") // Pluriel standard
 @CrossOrigin("*")
-@Tag(name = "Salles", description = "Gestion des salles")
+@Tag(name = "Salles", description = "Gestion des locaux et infrastructures")
 @SecurityRequirement(name = "bearerAuth")
 public class SalleController {
 
@@ -37,17 +35,41 @@ public class SalleController {
         return salle != null ? ResponseEntity.ok(salle) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour une salle")
-    @ApiResponse(responseCode = "200", description = "Salle enregistrée avec succès")
+    // --- ENDPOINTS MÉTIER ---
+
+    @Operation(summary = "Rechercher par capacité minimum", description = "Trouver des salles pouvant accueillir au moins X personnes.")
+    @GetMapping("/capacite/{min}")
+    public List<Salle> getByCapacite(@PathVariable Integer min) {
+        // À ajouter dans ton repository : findByCapaciteGreaterThanEqual
+        return salleService.findByCapaciteMin(min);
+    }
+
+    // -----------------------
+
+    @Operation(summary = "Créer une nouvelle salle")
+    @ApiResponse(responseCode = "201", description = "Salle créée avec succès")
     @PostMapping
-    public Salle create(@RequestBody Salle salle) {
-        return salleService.save(salle);
+    public ResponseEntity<Salle> create(@RequestBody Salle salle) {
+        return ResponseEntity.status(201).body(salleService.save(salle));
+    }
+
+    @Operation(summary = "Mettre à jour une salle existante")
+    @PutMapping("/{id}")
+    public ResponseEntity<Salle> update(@PathVariable Integer id, @RequestBody Salle salle) {
+        if (salleService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        salle.setIdSalle(id); // Vérifie le nom de ton champ ID (idSalle)
+        return ResponseEntity.ok(salleService.save(salle));
     }
 
     @Operation(summary = "Supprimer une salle")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (salleService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         salleService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

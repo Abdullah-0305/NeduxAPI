@@ -1,7 +1,7 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
-import com.neduxapi.apinedux.services.AnneeService;
+import com.neduxapi.apinedux.entities.Notes;
+import com.neduxapi.apinedux.services.NotesService; // Assure-toi d'avoir ce service
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -15,37 +15,56 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/notes")
 @CrossOrigin("*")
-@Tag(name = "Notes", description = "Gestion des notes")
+@Tag(name = "Notes", description = "Gestion des relevés de notes")
 @SecurityRequirement(name = "bearerAuth")
 public class NotesController {
 
     @Autowired
-    private AnneeService anneeService;
+    private NotesService noteService; // On utilise bien le service des notes !
 
     @Operation(summary = "Récupérer toutes les notes")
     @GetMapping
-    public List<Annee> getAll() {
-        return anneeService.findAll();
+    public List<Notes> getAll() {
+        return noteService.findAll();
     }
 
     @Operation(summary = "Récupérer une note par son ID")
     @GetMapping("/{id}")
-    public ResponseEntity<Annee> getById(@PathVariable Integer id) {
-        Annee annee = anneeService.findById(id);
-        return annee != null ? ResponseEntity.ok(annee) : ResponseEntity.notFound().build();
+    public ResponseEntity<Notes> getById(@PathVariable Integer id) {
+        Notes note = noteService.findById(id);
+        return note != null ? ResponseEntity.ok(note) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour une note")
-    @ApiResponse(responseCode = "200", description = "Note enregistrée avec succès")
+    @Operation(summary = "Lister les notes d'un étudiant")
+    @GetMapping("/etudiant/{idEtudiant}")
+    public List<Notes> getByEtudiant(@PathVariable Integer idEtudiant) {
+        return noteService.findByEtudiant(idEtudiant);
+    }
+
+    @Operation(summary = "Créer une nouvelle note")
+    @ApiResponse(responseCode = "201", description = "Note enregistrée avec succès")
     @PostMapping
-    public Annee create(@RequestBody Annee annee) {
-        return anneeService.save(annee);
+    public ResponseEntity<Notes> create(@RequestBody Notes note) {
+        return ResponseEntity.status(201).body(noteService.save(note));
+    }
+
+    @Operation(summary = "Mettre à jour une note")
+    @PutMapping("/{id}")
+    public ResponseEntity<Notes> update(@PathVariable Integer id, @RequestBody Notes note) {
+        if (noteService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        note.setIdNote(id); // Remplace par le nom exact de ton champ ID (ex: idNote)
+        return ResponseEntity.ok(noteService.save(note));
     }
 
     @Operation(summary = "Supprimer une note")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        anneeService.deleteById(id);
-        return ResponseEntity.ok().build();
+        if (noteService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        noteService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

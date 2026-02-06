@@ -1,6 +1,5 @@
 package com.neduxapi.apinedux.services;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Compose;
 import com.neduxapi.apinedux.repositories.ComposeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,5 +27,13 @@ public class ComposeService {
 
     public void deleteById(Integer id) {
         composeRepository.deleteById(id);
+    }
+
+    public List<Compose> findByClub(Integer idClub){
+        return composeRepository.findByClub_IdClub(idClub);
+    }
+
+    public List<Compose> findByEtudiant(Integer idEtu){
+        return composeRepository.findByEtudiant_IdUtilisateur(idEtu);
     }
 }

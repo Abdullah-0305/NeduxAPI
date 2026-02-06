@@ -1,9 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.ClubAsso;
-import com.neduxapi.apinedux.services.AnneeService;
-import com.neduxapi.apinedux.services.ClasseService;
 import com.neduxapi.apinedux.services.ClubAssoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -16,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/clubAsso")
+@RequestMapping("/api/clubs") // Pluriel plus propre
 @CrossOrigin("*")
-@Tag(name = "Club Asso", description = "Gestion des club assos")
+@Tag(name = "Club Asso", description = "Gestion des clubs et associations étudiantes")
 @SecurityRequirement(name = "bearerAuth")
 public class ClubAssoController {
 
@@ -31,24 +28,47 @@ public class ClubAssoController {
         return clubAssoService.findAll();
     }
 
-    @Operation(summary = "Récupérer une année par son ID")
+    @Operation(summary = "Récupérer un club par son ID")
     @GetMapping("/{id}")
     public ResponseEntity<ClubAsso> getById(@PathVariable Integer id) {
         ClubAsso clubAsso = clubAssoService.findById(id);
         return clubAsso != null ? ResponseEntity.ok(clubAsso) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour un club")
-    @ApiResponse(responseCode = "200", description = "Club enregistrée avec succès")
+    // --- ENDPOINT MÉTIER ---
+
+    @Operation(summary = "Rechercher par thématique", description = "Filtre les clubs par catégorie (ex: Sport, Musique, Tech)")
+    @GetMapping("/thematique/{thematique}")
+    public List<ClubAsso> getByThematique(@PathVariable String thematique) {
+        return clubAssoService.findByThematique(thematique);
+    }
+
+    // -----------------------
+
+    @Operation(summary = "Créer un nouveau club")
+    @ApiResponse(responseCode = "201", description = "Club créé avec succès")
     @PostMapping
     public ClubAsso create(@RequestBody ClubAsso clubAsso) {
         return clubAssoService.save(clubAsso);
     }
 
+    @Operation(summary = "Mettre à jour un club existant")
+    @PutMapping("/{id}")
+    public ResponseEntity<ClubAsso> update(@PathVariable Integer id, @RequestBody ClubAsso clubAsso) {
+        if (clubAssoService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        clubAsso.setIdClub(id); // On s'assure que c'est le bon ID
+        return ResponseEntity.ok(clubAssoService.save(clubAsso));
+    }
+
     @Operation(summary = "Supprimer un club")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (clubAssoService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         clubAssoService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,8 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Assiduite;
-import com.neduxapi.apinedux.services.AnneeService;
 import com.neduxapi.apinedux.services.AssiduiteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/assiduite")
+@RequestMapping("/api/assiduitess") // Standardisation au pluriel
 @CrossOrigin("*")
-@Tag(name = "Assiduite", description = "Gestion des assiduités")
+@Tag(name = "Assiduite", description = "Gestion des absences, retards et justificatifs")
 @SecurityRequirement(name = "bearerAuth")
 public class AssiduiteController {
 
@@ -37,17 +35,48 @@ public class AssiduiteController {
         return assiduite != null ? ResponseEntity.ok(assiduite) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour une assiduite")
-    @ApiResponse(responseCode = "200", description = "Assiduité enregistrée avec succès")
+    // --- ENDPOINTS MÉTIER INDISPENSABLES ---
+
+    @Operation(summary = "Lister les absences d'un étudiant", description = "Permet d'afficher le dossier d'assiduité complet d'un élève.")
+    @GetMapping("/etudiant/{idEtudiant}")
+    public List<Assiduite> getByEtudiant(@PathVariable Integer idEtudiant) {
+        // À ajouter dans ton service
+        return assiduiteService.findByEtudiant(idEtudiant);
+    }
+
+    @Operation(summary = "Lister les absences non justifiées", description = "Pratique pour les admins qui doivent relancer les parents/étudiants.")
+    @GetMapping("/non-justifiees")
+    public List<Assiduite> getNonJustifiees() {
+        // À ajouter dans ton service (filtre sur le boolean justifiee == false)
+        return assiduiteService.findNonJustifiees();
+    }
+
+    // ---------------------------------------
+
+    @Operation(summary = "Enregistrer une nouvelle absence/retard")
+    @ApiResponse(responseCode = "201", description = "Assiduité créée")
     @PostMapping
     public Assiduite create(@RequestBody Assiduite assiduite) {
         return assiduiteService.save(assiduite);
     }
 
-    @Operation(summary = "Supprimer une assiduité")
+    @Operation(summary = "Mettre à jour une assiduité (ex: ajouter un justificatif)")
+    @PutMapping("/{id}")
+    public ResponseEntity<Assiduite> update(@PathVariable Integer id, @RequestBody Assiduite assiduite) {
+        if (assiduiteService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        assiduite.setIdAssiduite(id); // Vérifie que le nom du champ ID est bien idAssiduite
+        return ResponseEntity.ok(assiduiteService.save(assiduite));
+    }
+
+    @Operation(summary = "Supprimer un enregistrement d'assiduité")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (assiduiteService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         assiduiteService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

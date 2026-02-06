@@ -33,6 +33,7 @@ public class Utilisateur {
     @Column(nullable = false, unique = true, length = 50)
     private String nomUtilisateur;
 
-    @Column(nullable = false, length = 50)
-    private String CodeEtablissement;
+    @ManyToOne
+    @JoinColumn(name = "id_etablissement")
+    private Etablissement etablissement;
 }

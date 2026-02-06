@@ -29,4 +29,12 @@ public class CoursService {
     public void deleteById(Integer id) {
         coursRepository.deleteById(id);
     }
+
+    public List<Cours> findByClasse(Integer idClasse){
+        return coursRepository.findByClasse_IdClasse(idClasse);
+    }
+
+    public List<Cours> findByProf(Integer idProf){
+        return coursRepository.findByProf_IdUtilisateur(idProf);
+    }
 }

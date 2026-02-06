@@ -45,8 +45,6 @@ public class AdminService {
      * Rechercher les admins d'un département spécifique
      */
     public List<Admin> findByDepartement(String dept) {
-        return adminRepository.findAll().stream()
-                .filter(a -> dept.equalsIgnoreCase(a.getDepartement()))
-                .toList();
+        return adminRepository.findByDepartementIgnoreCase(dept);
     }
 }

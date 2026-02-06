@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/annees")
 @CrossOrigin("*")
-@Tag(name = "Années Scolaires", description = "Gestion des années universitaires (ex: 2025-2026)")
+@Tag(name = "Années Scolaires", description = "Gestion des cycles universitaires")
 @SecurityRequirement(name = "bearerAuth")
 public class AnneeController {
 
@@ -35,17 +35,30 @@ public class AnneeController {
         return annee != null ? ResponseEntity.ok(annee) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour une année")
-    @ApiResponse(responseCode = "200", description = "Année enregistrée avec succès")
+    @Operation(summary = "Créer une nouvelle année scolaire")
+    @ApiResponse(responseCode = "201", description = "Année créée avec succès")
     @PostMapping
     public Annee create(@RequestBody Annee annee) {
         return anneeService.save(annee);
     }
 
+    @Operation(summary = "Mettre à jour une année existante")
+    @PutMapping("/{id}")
+    public ResponseEntity<Annee> update(@PathVariable Integer id, @RequestBody Annee annee) {
+        if (anneeService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        annee.setId(id);
+        return ResponseEntity.ok(anneeService.save(annee));
+    }
+
     @Operation(summary = "Supprimer une année")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (anneeService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         anneeService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

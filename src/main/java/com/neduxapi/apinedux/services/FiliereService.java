@@ -29,4 +29,8 @@ public class FiliereService {
     public void deleteById(Integer id) {
         filiereRepository.deleteById(id);
     }
+
+    public List<Filiere> findByEtablissement(Integer idEtablissement){
+        return filiereRepository.findByEtablissement_IdEtablissement(idEtablissement);
+    }
 }

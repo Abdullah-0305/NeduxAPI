@@ -1,12 +1,9 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Admin;
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Etudiant;
-import com.neduxapi.apinedux.services.AdminService;
-import com.neduxapi.apinedux.services.AnneeService;
 import com.neduxapi.apinedux.services.EtudiantService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,16 +14,16 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/etudiant")
+@RequestMapping("/api/etudiants") // Pluriel pour respecter les standards REST
 @CrossOrigin("*")
-@Tag(name = "Etudiant", description = "Gestion des étudiants")
+@Tag(name = "Etudiant", description = "Gestion des étudiants et de leurs affectations")
 @SecurityRequirement(name = "bearerAuth")
 public class EtudiantController {
 
     @Autowired
     private EtudiantService etudiantService;
 
-    @Operation(summary = "Récupérer tous les étudiants")
+    @Operation(summary = "Récupérer tous les étudiants", description = "Retourne la liste complète des étudiants avec leurs informations utilisateur.")
     @GetMapping
     public List<Etudiant> getAll() {
         return etudiantService.findAll();
@@ -39,29 +36,44 @@ public class EtudiantController {
         return etudiant != null ? ResponseEntity.ok(etudiant) : ResponseEntity.notFound().build();
     }
 
-    @Operation(
-            summary = "Mettre à jour un étudiant",
-            description = "Met à jour les informations d'un étudiant existant. L'ID doit être présent dans l'objet envoyé."
-    )
+    // --- NOUVEAUX ENDPOINTS UTILES ---
+
+    @Operation(summary = "Rechercher par numéro étudiant", description = "Pratique pour retrouver un dossier spécifique rapidement.")
+    @GetMapping("/search")
+    public ResponseEntity<Etudiant> getByNumero(@RequestParam String numero) {
+        // Tu devras ajouter cette méthode dans ton Service/Repository
+        Etudiant etudiant = etudiantService.findByNumeroEtudiant(numero);
+        return etudiant != null ? ResponseEntity.ok(etudiant) : ResponseEntity.notFound().build();
+    }
+
+    @Operation(summary = "Lister les étudiants d'une classe", description = "Retourne tous les étudiants appartenant à l'ID de classe spécifié.")
+    @GetMapping("/classe/{idClasse}")
+    public List<Etudiant> getByClasse(@PathVariable Integer idClasse) {
+        // On utilise la méthode de filtrage par classe qu'on a vue plus tôt
+        return etudiantService.findByClasse(idClasse);
+    }
+
+    // ---------------------------------
+
+    @Operation(summary = "Mettre à jour un étudiant")
     @ApiResponse(responseCode = "200", description = "Etudiant mis à jour avec succès")
     @ApiResponse(responseCode = "404", description = "Etudiant non trouvé")
-    @PutMapping("/{id}") // On utilise PUT pour la mise à jour
+    @PutMapping("/{id}")
     public ResponseEntity<Etudiant> update(@PathVariable Integer id, @RequestBody Etudiant etudiant) {
-        // On vérifie si l'admin existe avant de mettre à jour
         if (etudiantService.findById(id) == null) {
             return ResponseEntity.notFound().build();
         }
-
-        // On s'assure que l'ID de l'objet est celui de l'URL
         etudiant.setIdUtilisateur(id);
-
         return ResponseEntity.ok(etudiantService.save(etudiant));
     }
 
     @Operation(summary = "Supprimer un étudiant")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (etudiantService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         etudiantService.delete(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build(); // 204 No Content est plus standard pour un Delete
     }
 }

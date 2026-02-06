@@ -25,4 +25,12 @@ public class AssiduiteService {
     public void deleteById(Integer id) {
         assiduiteRepository.deleteById(id);
     }
+
+    public List<Assiduite> findByEtudiant(Integer idEtu){
+        return assiduiteRepository.findByEtudiant_IdUtilisateur(idEtu);
+    }
+
+    public List<Assiduite> findNonJustifiees(){
+        return assiduiteRepository.findByJustifieeFalse();
+    }
 }

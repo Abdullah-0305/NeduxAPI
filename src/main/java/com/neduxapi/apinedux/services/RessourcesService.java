@@ -29,4 +29,8 @@ public class RessourcesService {
     public void deleteById(Integer id) {
         ressourcesRepository.deleteById(id);
     }
+
+    public List<Ressources> findByFiliere(Integer idFiliere){
+        return ressourcesRepository.findByFiliere_IdFiliere(idFiliere);
+    }
 }

@@ -6,6 +6,7 @@ import com.neduxapi.apinedux.repositories.AnnoncesRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -26,4 +27,7 @@ public class AnnoncesService {
         annoncesRepository.deleteById(id);
     }
 
+    public List<Annonces> findActiveAnnonces() {
+        return annoncesRepository.findByDateExpirationAfterOrDateExpirationIsNull(LocalDate.now());
+    }
 }

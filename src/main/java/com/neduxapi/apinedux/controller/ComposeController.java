@@ -1,8 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Compose;
-import com.neduxapi.apinedux.services.AnneeService;
 import com.neduxapi.apinedux.services.ComposeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -15,39 +13,63 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/compose")
+@RequestMapping("/api/compositions") // Pluriel pour le standard REST
 @CrossOrigin("*")
-@Tag(name = "Compose", description = "Gestion des composition des assos")
+@Tag(name = "Adhésion Clubs (Compose)", description = "Gestion des membres des associations et clubs")
 @SecurityRequirement(name = "bearerAuth")
 public class ComposeController {
 
     @Autowired
     private ComposeService composeService;
 
-    @Operation(summary = "Récupérer toutes les compositions")
+    @Operation(summary = "Lister toutes les adhésions")
     @GetMapping
     public List<Compose> getAll() {
         return composeService.findAll();
     }
 
-    @Operation(summary = "Récupérer une composition par son ID")
-    @GetMapping("/{id}")
-    public ResponseEntity<Compose> getById(@PathVariable Integer id) {
-        Compose compose = composeService.findById(id);
-        return compose != null ? ResponseEntity.ok(compose) : ResponseEntity.notFound().build();
+    // --- ENDPOINTS MÉTIER CRUCIAUX ---
+
+    @Operation(summary = "Lister les membres d'un club", description = "Retourne tous les étudiants inscrits à un club spécifique.")
+    @GetMapping("/club/{idClub}")
+    public List<Compose> getByClub(@PathVariable Integer idClub) {
+        // À ajouter dans ton service : appelle repository.findByClub_IdClub(idClub)
+        return composeService.findByClub(idClub);
     }
 
-    @Operation(summary = "Créer ou mettre à jour une composition")
-    @ApiResponse(responseCode = "200", description = "Composition enregistrée avec succès")
+    @Operation(summary = "Lister les clubs d'un étudiant", description = "Permet de voir à quelles associations un élève participe.")
+    @GetMapping("/etudiant/{idEtudiant}")
+    public List<Compose> getByEtudiant(@PathVariable Integer idEtudiant) {
+        // À ajouter dans ton service : appelle repository.findByEtudiant_IdUtilisateur(idEtudiant)
+        return composeService.findByEtudiant(idEtudiant);
+    }
+
+    // ---------------------------------
+
+    @Operation(summary = "Inscrire un étudiant à un club (Adhésion)")
+    @ApiResponse(responseCode = "201", description = "Adhésion enregistrée")
     @PostMapping
-    public Compose create(@RequestBody Compose compose) {
-        return composeService.save(compose);
+    public ResponseEntity<Compose> create(@RequestBody Compose compose) {
+        return ResponseEntity.status(201).body(composeService.save(compose));
     }
 
-    @Operation(summary = "Supprimer une composition")
+    @Operation(summary = "Modifier une adhésion (ex: changer le rôle/fonction dans le club)")
+    @PutMapping("/{id}")
+    public ResponseEntity<Compose> update(@PathVariable Integer id, @RequestBody Compose compose) {
+        if (composeService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        compose.setId(id); // Assure-toi que le champ ID dans Compose s'appelle 'id'
+        return ResponseEntity.ok(composeService.save(compose));
+    }
+
+    @Operation(summary = "Désinscrire un étudiant d'un club (Supprimer l'adhésion)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (composeService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         composeService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

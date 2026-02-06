@@ -25,9 +25,7 @@ public class ProfService {
     }
 
     public List<Prof> findBySpecialite(String specialite) {
-        return profRepository.findAll().stream()
-                .filter(p -> specialite.equals(p.getSpecialite()))
-                .toList();
+        return profRepository.findBySpecialiteContainingIgnoreCase(specialite);
     }
 
     public List<Prof> findAll() {

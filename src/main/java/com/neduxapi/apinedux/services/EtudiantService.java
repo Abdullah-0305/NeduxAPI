@@ -46,4 +46,8 @@ public class EtudiantService {
     public void delete(Integer id) {
         etudiantRepository.deleteById(id);
     }
+
+    public Etudiant findByNumeroEtudiant(String numero) {
+        return etudiantRepository.findByNumeroEtudiant(numero).orElse(null);
+    }
 }

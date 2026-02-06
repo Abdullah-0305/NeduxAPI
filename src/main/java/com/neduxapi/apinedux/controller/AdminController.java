@@ -1,9 +1,7 @@
 package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.entities.Admin;
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.services.AdminService;
-import com.neduxapi.apinedux.services.AnneeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -15,9 +13,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin")
+@RequestMapping("/api/admins") // Passage au pluriel
 @CrossOrigin("*")
-@Tag(name = "Admin", description = "Gestion des admins")
+@Tag(name = "Admin", description = "Gestion du personnel administratif")
 @SecurityRequirement(name = "bearerAuth")
 public class AdminController {
 
@@ -37,29 +35,34 @@ public class AdminController {
         return admin != null ? ResponseEntity.ok(admin) : ResponseEntity.notFound().build();
     }
 
+    @Operation(summary = "Rechercher par département", description = "Filtre les admins par département (ex: Informatique, Scolarité)")
+    @GetMapping("/departement/{dept}")
+    public List<Admin> getByDepartement(@PathVariable String dept) {
+        return adminService.findByDepartement(dept);
+    }
+
     @Operation(
             summary = "Mettre à jour un administrateur",
-            description = "Met à jour les informations d'un admin existant. L'ID doit être présent dans l'objet envoyé."
+            description = "Met à jour les informations d'un admin. L'ID de l'URL est prioritaire sur celui du body."
     )
     @ApiResponse(responseCode = "200", description = "Admin mis à jour avec succès")
     @ApiResponse(responseCode = "404", description = "Admin non trouvé")
-    @PutMapping("/{id}") // On utilise PUT pour la mise à jour
+    @PutMapping("/{id}")
     public ResponseEntity<Admin> update(@PathVariable Integer id, @RequestBody Admin admin) {
-        // On vérifie si l'admin existe avant de mettre à jour
         if (adminService.findById(id) == null) {
             return ResponseEntity.notFound().build();
         }
-
-        // On s'assure que l'ID de l'objet est celui de l'URL
         admin.setIdUtilisateur(id);
-
         return ResponseEntity.ok(adminService.save(admin));
     }
 
     @Operation(summary = "Supprimer un admin")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (adminService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         adminService.delete(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

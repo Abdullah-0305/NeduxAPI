@@ -29,4 +29,8 @@ public class NotesService {
     public void deleteById(Integer id) {
         noteRepository.deleteById(id);
     }
+
+    public List<Notes> findByEtudiant(Integer idEtu){
+        return noteRepository.findByEtudiant_IdUtilisateur(idEtu);
+    }
 }

@@ -1,8 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Ressources;
-import com.neduxapi.apinedux.services.AnneeService;
 import com.neduxapi.apinedux.services.RessourcesService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -17,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/ressources")
 @CrossOrigin("*")
-@Tag(name = "Ressources", description = "Gestion des ressources")
+@Tag(name = "Ressources", description = "Gestion des modules et matières d'enseignement")
 @SecurityRequirement(name = "bearerAuth")
 public class RessourcesController {
 
@@ -37,17 +35,41 @@ public class RessourcesController {
         return ressources != null ? ResponseEntity.ok(ressources) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Créer ou mettre à jour une ressource")
-    @ApiResponse(responseCode = "200", description = "Ressource enregistrée avec succès")
+    // --- ENDPOINTS MÉTIER ---
+
+    @Operation(summary = "Lister les ressources par Filière", description = "Permet de voir les matières enseignées dans une filière précise.")
+    @GetMapping("/filiere/{idFiliere}")
+    public List<Ressources> getByFiliere(@PathVariable Integer idFiliere) {
+        // Appelle repository.findByFiliere_IdFiliere(idFiliere)
+        return ressourcesService.findByFiliere(idFiliere);
+    }
+
+    // -----------------------
+
+    @Operation(summary = "Créer une nouvelle ressource")
+    @ApiResponse(responseCode = "201", description = "Ressource créée avec succès")
     @PostMapping
-    public Ressources create(@RequestBody Ressources ressources) {
-        return ressourcesService.save(ressources);
+    public ResponseEntity<Ressources> create(@RequestBody Ressources ressources) {
+        return ResponseEntity.status(201).body(ressourcesService.save(ressources));
+    }
+
+    @Operation(summary = "Mettre à jour une ressource existante")
+    @PutMapping("/{id}")
+    public ResponseEntity<Ressources> update(@PathVariable Integer id, @RequestBody Ressources ressources) {
+        if (ressourcesService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
+        ressources.setIdRessources(id); // Vérifie le nom exact de ton champ ID
+        return ResponseEntity.ok(ressourcesService.save(ressources));
     }
 
     @Operation(summary = "Supprimer une ressource")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
+        if (ressourcesService.findById(id) == null) {
+            return ResponseEntity.notFound().build();
+        }
         ressourcesService.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
