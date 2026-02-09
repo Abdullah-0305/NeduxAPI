@@ -19,8 +19,8 @@ public class Classe {
     private String niveau;
 
     @ManyToOne
-    @JoinColumn(name = "id_filiere", nullable = false)
-    private Filiere filiere;
+    @JoinColumn(name = "id_etablissement", nullable = false)
+    private Etablissement etablissement;
 
     @ManyToOne
     @JoinColumn(name = "id_annee", nullable = false)

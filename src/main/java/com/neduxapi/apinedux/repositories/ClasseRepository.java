@@ -8,6 +8,4 @@ import java.util.List;
 
 @Repository
 public interface ClasseRepository extends JpaRepository<Classe, Integer> {
-    // Trouver toutes les classes d'une filière
-    List<Classe> findByFiliere_IdFiliere(Integer idFiliere);
 }

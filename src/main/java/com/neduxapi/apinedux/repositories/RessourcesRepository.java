@@ -8,6 +8,4 @@ import java.util.List;
 
 @Repository
 public interface RessourcesRepository extends JpaRepository<Ressources, Integer> {
-    // Lister les matières d'une filière spécifique
-    List<Ressources> findByFiliere_IdFiliere(Integer idFiliere);
 }

@@ -24,10 +24,6 @@ public class ProfService {
         return profRepository.save(prof);
     }
 
-    public List<Prof> findBySpecialite(String specialite) {
-        return profRepository.findBySpecialiteContainingIgnoreCase(specialite);
-    }
-
     public List<Prof> findAll() {
         return profRepository.findAll();
     }

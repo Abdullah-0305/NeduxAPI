@@ -18,8 +18,8 @@ public class SOccupe {
     private Admin admin; // Le secrétaire concerné
 
     @ManyToOne
-    @JoinColumn(name = "id_filiere", nullable = false)
-    private Filiere filiere; // La filière qu'il gère
+    @JoinColumn(name = "id_etablissement", nullable = false)
+    private Etablissement etablissement; // La filière qu'il gère
 
     private String typeAction; // ex: "ATTRIBUTION_DROITS", "MODIF_EDT", "CREATION_RESSOURCE"
 

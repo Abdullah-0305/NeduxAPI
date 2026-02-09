@@ -29,8 +29,4 @@ public class SalleService {
     public void deleteById(Integer id) {
         salleRepository.deleteById(id);
     }
-
-    public List<Salle> findByCapaciteMin(Integer min){
-        return salleRepository.findByCapaciteGreaterThanEqual(min);
-    }
 }

@@ -29,12 +29,4 @@ public class EvalueService {
     public void deleteById(Integer id) {
         evalueRepository.deleteById(id);
     }
-
-    public List<Evalue> findByEtudiant(Integer idEtu){
-        return evalueRepository.findByEtudiant_IdUtilisateur(idEtu);
-    }
-
-    public List<Evalue> findByRessource(Integer idRessource){
-        return evalueRepository.findByRessource_IdRessource(idRessource);
-    }
 }

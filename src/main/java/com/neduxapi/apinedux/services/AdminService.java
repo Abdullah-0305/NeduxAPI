@@ -22,10 +22,6 @@ public class AdminService {
             admin.setMotDePasse(passwordEncoder.encode(admin.getMotDePasse()));
         }
 
-        if (admin.getNiveauAcces() == null) {
-            admin.setNiveauAcces(1);
-        }
-
         return adminRepository.save(admin);
     }
 
@@ -39,12 +35,5 @@ public class AdminService {
 
     public void delete(Integer id) {
         adminRepository.deleteById(id);
-    }
-
-    /**
-     * Rechercher les admins d'un département spécifique
-     */
-    public List<Admin> findByDepartement(String dept) {
-        return adminRepository.findByDepartementIgnoreCase(dept);
     }
 }

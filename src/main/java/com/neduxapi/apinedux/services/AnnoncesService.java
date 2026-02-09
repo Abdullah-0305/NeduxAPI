@@ -26,8 +26,4 @@ public class AnnoncesService {
     public void deleteById(Integer id) {
         annoncesRepository.deleteById(id);
     }
-
-    public List<Annonces> findActiveAnnonces() {
-        return annoncesRepository.findByDateExpirationAfterOrDateExpirationIsNull(LocalDate.now());
-    }
 }

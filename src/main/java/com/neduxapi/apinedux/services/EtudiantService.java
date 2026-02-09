@@ -28,13 +28,6 @@ public class EtudiantService {
         return etudiantRepository.save(etudiant);
     }
 
-    public List<Etudiant> findByClasse(Integer idClasse) {
-        // On récupère les étudiants d'une classe précise
-        return etudiantRepository.findAll().stream()
-                .filter(e -> e.getClasse() != null && e.getClasse().getIdClasse().equals(idClasse))
-                .toList();
-    }
-
     public List<Etudiant> findAll() {
         return etudiantRepository.findAll();
     }
@@ -45,9 +38,5 @@ public class EtudiantService {
 
     public void delete(Integer id) {
         etudiantRepository.deleteById(id);
-    }
-
-    public Etudiant findByNumeroEtudiant(String numero) {
-        return etudiantRepository.findByNumeroEtudiant(numero).orElse(null);
     }
 }

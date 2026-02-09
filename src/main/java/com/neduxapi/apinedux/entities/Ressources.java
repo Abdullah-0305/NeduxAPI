@@ -25,8 +25,8 @@ public class Ressources {
 
     // AJOUT : Lien avec la filière comme demandé dans le cahier des charges
     @ManyToOne
-    @JoinColumn(name = "id_filiere")
-    private Filiere filiere;
+    @JoinColumn(name = "id_etablissement")
+    private Etablissement etablissement;
 
     // Lien inverse vers les cours (EDT)
     @OneToMany(mappedBy = "ressource")

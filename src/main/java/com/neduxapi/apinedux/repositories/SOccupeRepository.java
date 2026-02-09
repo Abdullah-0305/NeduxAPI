@@ -9,5 +9,4 @@ import java.util.List;
 @Repository
 public interface SOccupeRepository extends JpaRepository<SOccupe, Integer> {
     List<SOccupe> findByAdmin_IdUtilisateur(Integer idAdmin);
-    List<SOccupe> findByFiliere_IdFiliere(Integer idFiliere);
 }

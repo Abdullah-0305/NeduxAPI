@@ -29,12 +29,4 @@ public class SOccupeService {
     public void deleteById(Integer id) {
         sOccupeRepository.deleteById(id);
     }
-
-    public List<SOccupe> findByAdmin(Integer idAdmin){
-        return sOccupeRepository.findByAdmin_IdUtilisateur(idAdmin);
-    }
-
-    public List<SOccupe> findByFiliere(Integer idFiliere){
-        return sOccupeRepository.findByFiliere_IdFiliere(idFiliere);
-    }
 }

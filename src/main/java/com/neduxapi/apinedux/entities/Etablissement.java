@@ -22,12 +22,6 @@ public class Etablissement {
     private String ville;
     private String telephone;
 
-    // --- RELATIONS CLÉS POUR LE PROJET ---
-
-    // Un établissement regroupe plusieurs filières (Informatique, GEA, etc.)
-    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL)
-    private List<Filiere> filieres;
-
     // Les utilisateurs rattachés (Admins, Profs, Etudiants)
     @OneToMany(mappedBy = "etablissement")
     private List<Utilisateur> utilisateurs;

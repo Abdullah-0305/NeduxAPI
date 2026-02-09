@@ -28,12 +28,4 @@ public class ComposeService {
     public void deleteById(Integer id) {
         composeRepository.deleteById(id);
     }
-
-    public List<Compose> findByClub(Integer idClub){
-        return composeRepository.findByClub_IdClub(idClub);
-    }
-
-    public List<Compose> findByEtudiant(Integer idEtu){
-        return composeRepository.findByEtudiant_IdUtilisateur(idEtu);
-    }
 }

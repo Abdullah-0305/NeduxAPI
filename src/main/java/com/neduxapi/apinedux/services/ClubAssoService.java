@@ -29,8 +29,4 @@ public class ClubAssoService {
     public void deleteById(Integer id) {
         clubAssoRepository.deleteById(id);
     }
-
-    public List<ClubAsso> findByThematique(String theme){
-        return clubAssoRepository.findByThematiqueContainingIgnoreCase(theme);
-    }
 }

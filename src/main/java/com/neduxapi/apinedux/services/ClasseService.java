@@ -29,12 +29,4 @@ public class ClasseService {
     public void deleteById(Integer id) {
         classeRepository.deleteById(id);
     }
-
-    public List<Classe> findByFiliere(Integer idFiliere){
-        return classeRepository.findByFiliere_IdFiliere(idFiliere);
-    }
-
-    public List<Classe> findByAnnee(Integer idAnnee){
-        return classeRepository.findByAnnees_IdAnnee(idAnnee);
-    }
 }

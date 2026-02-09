@@ -1,7 +1,5 @@
 package com.neduxapi.apinedux.controller;
 
-import com.neduxapi.apinedux.entities.Filiere;
-import com.neduxapi.apinedux.services.FiliereService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
