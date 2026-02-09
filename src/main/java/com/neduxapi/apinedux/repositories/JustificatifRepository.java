@@ -8,9 +8,6 @@ import java.util.List;
 
 @Repository
 public interface JustificatifRepository extends JpaRepository<Justificatif, Integer> {
-    // Retrouver les documents d'un élève
     List<Justificatif> findByEtudiant_IdUtilisateur(Integer idEtudiant);
-
-    // Filtrer par statut (si tu as un champ String ou Enum 'statut')
-    List<Justificatif> findByStatut(String statut);
+    List<Justificatif> findByStatut(String statut); // ex: "EN_ATTENTE"
 }

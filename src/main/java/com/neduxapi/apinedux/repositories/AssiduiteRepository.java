@@ -8,9 +8,9 @@ import java.util.List;
 
 @Repository
 public interface AssiduiteRepository extends JpaRepository<Assiduite, Integer> {
-    // Trouve par l'ID de l'étudiant (hérité d'Utilisateur)
+    // Pour l'étudiant : voir ses absences
     List<Assiduite> findByEtudiant_IdUtilisateur(Integer idEtudiant);
 
-    // Trouve toutes les absences où le justificatif est absent
+    // Pour l'admin : voir ce qui n'est pas encore justifié
     List<Assiduite> findByJustifieFalse();
 }

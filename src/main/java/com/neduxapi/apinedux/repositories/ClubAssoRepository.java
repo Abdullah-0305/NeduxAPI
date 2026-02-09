@@ -8,5 +8,6 @@ import java.util.List;
 
 @Repository
 public interface ClubAssoRepository extends JpaRepository<ClubAsso, Integer> {
-    public List<ClubAsso> findByThematiqueContainingIgnoreCase(String theme);
+    // Lister les clubs actifs par thème
+    List<ClubAsso> findByActifTrueAndTheme(String theme);
 }

@@ -8,5 +8,9 @@ import java.util.List;
 
 @Repository
 public interface SalleRepository extends JpaRepository<Salle, Integer> {
-    List<Salle> findByCapaciteGreaterThanEqual(Integer minCapacite);
+    // Trouver les salles par type (Amphi, TP, etc.)
+    List<Salle> findByTypeSalle(String typeSalle);
+
+    // Trouver une salle par son numéro (ex: "201")
+    Salle findByNumeroSalle(String numeroSalle);
 }
