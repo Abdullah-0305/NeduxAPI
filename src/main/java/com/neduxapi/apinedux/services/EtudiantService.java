@@ -39,4 +39,20 @@ public class EtudiantService {
     public void delete(Integer id) {
         etudiantRepository.deleteById(id);
     }
+
+    // --- MÉTIER : LISTES ÉLÈVES FILTRÉES ---
+
+    /**
+     * Liste tous les élèves d'un établissement (Filière)
+     */
+    public List<Etudiant> findByEtablissement(Integer idEtablissement) {
+        return etudiantRepository.findByClasse_Etablissement_IdEtablissement(idEtablissement);
+    }
+
+    /**
+     * Liste les élèves d'une classe précise au sein d'un établissement
+     */
+    public List<Etudiant> findByClasseAndEtablissement(Integer idClasse, Integer idEtablissement) {
+        return etudiantRepository.findByClasse_IdClasseAndClasse_Etablissement_IdEtablissement(idClasse, idEtablissement);
+    }
 }
