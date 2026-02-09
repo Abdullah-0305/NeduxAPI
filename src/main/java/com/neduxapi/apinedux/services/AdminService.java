@@ -17,8 +17,11 @@ public class AdminService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UtilisateurService utilisateurService;
+
     public Admin save(Admin admin) {
-        if (admin.getMotDePasse() != null && !admin.getMotDePasse().isEmpty()) {
+        if (admin.getIdUtilisateur() == null || utilisateurService.doitEtreHache(admin.getMotDePasse())) {
             admin.setMotDePasse(passwordEncoder.encode(admin.getMotDePasse()));
         }
 

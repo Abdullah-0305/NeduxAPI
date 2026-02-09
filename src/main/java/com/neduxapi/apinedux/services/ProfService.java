@@ -17,10 +17,13 @@ public class ProfService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private UtilisateurService utilisateurService;
+
     public Prof save(Prof prof) {
-        String passwordClair = prof.getMotDePasse();
-        String passwordCrypte = passwordEncoder.encode(passwordClair);
-        prof.setMotDePasse(passwordCrypte);
+        if (prof.getIdUtilisateur() == null || utilisateurService.doitEtreHache(prof.getMotDePasse())) {
+            prof.setMotDePasse(passwordEncoder.encode(prof.getMotDePasse()));
+        }
         return profRepository.save(prof);
     }
 

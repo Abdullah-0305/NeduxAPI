@@ -6,7 +6,7 @@ import lombok.Setter;
 import java.util.List;
 
 @Entity
-@Table(name = "etablissements")
+@Table(name = "etablissement")
 @Getter @Setter
 public class Etablissement {
 

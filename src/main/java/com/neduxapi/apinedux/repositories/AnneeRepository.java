@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface AnneeRepository extends JpaRepository<Annee, Integer> {
     // Pour récupérer l'année scolaire en cours par exemple
-    Optional<Annee> findByNomAnnee(String nomAnnee);
+    Optional<Annee> findByLibelleAnnee(String nomAnnee);
 }

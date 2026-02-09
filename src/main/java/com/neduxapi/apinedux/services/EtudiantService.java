@@ -15,11 +15,13 @@ public class EtudiantService {
     private EtudiantRepository etudiantRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private UtilisateurService utilisateurService;
 
     public Etudiant save(Etudiant etudiant) {
-        String passwordClair = etudiant.getMotDePasse();
-        String passwordCrypte = passwordEncoder.encode(passwordClair);
-        etudiant.setMotDePasse(passwordCrypte);
+        if (etudiant.getIdUtilisateur() == null || utilisateurService.doitEtreHache(etudiant.getMotDePasse())) {
+            etudiant.setMotDePasse(passwordEncoder.encode(etudiant.getMotDePasse()));
+        }
 
         if (etudiant.getNumeroEtudiant() == null) {
             etudiant.setNumeroEtudiant("ETU-" + System.currentTimeMillis());

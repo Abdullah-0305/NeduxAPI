@@ -36,4 +36,10 @@ public class UtilisateurService {
             throw new RuntimeException("Mot de passe incorrect");
         }
     }
+
+    public boolean doitEtreHache(String password) {
+        // Un hash BCrypt commence généralement par $2a$ ou $2b$
+        // Si le password ne commence pas par ça, c'est du clair, donc on hache
+        return password != null && !password.startsWith("$2a$") && !password.startsWith("$2b$");
+    }
 }

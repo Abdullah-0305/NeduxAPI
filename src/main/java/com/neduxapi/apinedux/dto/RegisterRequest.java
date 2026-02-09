@@ -13,9 +13,4 @@ public class RegisterRequest {
     private String codeEtablissement;
     private String motDePasse;
     private String role; // "ETUDIANT", "PROF", ou "ADMIN"
-
-    // Champs spécifiques selon le rôle
-    private String numeroEtudiant;
-    private String specialite;
-    private String departement;
 }

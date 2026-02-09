@@ -9,4 +9,6 @@ import java.util.Optional;
 @Repository
 public interface EtablissementRepository extends JpaRepository<Etablissement, Integer> {
     Etablissement findByNomEtablissement(String nom);
+
+    Optional<Etablissement> findByCodeEtablissement(String code);
 }

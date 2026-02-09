@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/assiduitess") // Standardisation au pluriel
+@RequestMapping("/api/assiduitees") // Standardisation au pluriel
 @CrossOrigin("*")
 @Tag(name = "Assiduite", description = "Gestion des absences, retards et justificatifs")
 @SecurityRequirement(name = "bearerAuth")
@@ -38,14 +38,14 @@ public class AssiduiteController {
     // --- ENDPOINTS MÉTIER INDISPENSABLES ---
 
     @Operation(summary = "Lister les absences d'un étudiant", description = "Permet d'afficher le dossier d'assiduité complet d'un élève.")
-    @GetMapping("/etudiant/{idEtudiant}")
+    @GetMapping("/absences/{idEtudiant}")
     public List<Assiduite> getByEtablissement(@PathVariable Integer idEtablissement) {
         // À ajouter dans ton service
         return assiduiteService.listerParEtablissement(idEtablissement);
     }
 
     @Operation(summary = "Lister les absences d'un étudiant", description = "Permet d'afficher le dossier d'assiduité complet d'un élève.")
-    @GetMapping("/etudiant/{idEtudiant}")
+    @GetMapping("/absences-by-classe/{idEtudiant}")
     public List<Assiduite> getByEtablissementAndClasse(@PathVariable Integer idEtablissement, @PathVariable Integer idClasse) {
         // À ajouter dans ton service
         return assiduiteService.listerParClasseEtEtablissement(idClasse, idClasse);
