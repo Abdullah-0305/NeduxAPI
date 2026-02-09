@@ -35,23 +35,6 @@ public class JustificatifController {
         return justificatif != null ? ResponseEntity.ok(justificatif) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS MÉTIER ---
-
-    @Operation(summary = "Lister les justificatifs d'un étudiant")
-    @GetMapping("/etudiant/{idEtudiant}")
-    public List<Justificatif> getByEtudiant(@PathVariable Integer idEtudiant) {
-        // À ajouter dans ton service : appelle repository.findByEtudiant_IdUtilisateur(idEtudiant)
-        return justificatifService.findByEtudiant(idEtudiant);
-    }
-
-    @Operation(summary = "Lister par statut", description = "Permet de voir les justificatifs 'EN_ATTENTE', 'VALIDE' ou 'REFUSE'")
-    @GetMapping("/statut/{statut}")
-    public List<Justificatif> getByStatut(@PathVariable String statut) {
-        return justificatifService.findByStatut(statut);
-    }
-
-    // -----------------------
-
     @Operation(summary = "Déposer un nouveau justificatif")
     @ApiResponse(responseCode = "201", description = "Justificatif créé avec succès")
     @PostMapping

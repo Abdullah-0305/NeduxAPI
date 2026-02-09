@@ -35,24 +35,6 @@ public class CoursController {
         return cours != null ? ResponseEntity.ok(cours) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS DE FILTRAGE (EMPLOI DU TEMPS) ---
-
-    @Operation(summary = "Lister les cours d'une classe", description = "Indispensable pour l'emploi du temps des étudiants.")
-    @GetMapping("/classe/{idClasse}")
-    public List<Cours> getByClasse(@PathVariable Integer idClasse) {
-        // Appelle repository.findByClasse_IdClasse(idClasse)
-        return coursService.findByClasse(idClasse);
-    }
-
-    @Operation(summary = "Lister les cours d'un professeur", description = "Indispensable pour l'emploi du temps du prof.")
-    @GetMapping("/prof/{idProf}")
-    public List<Cours> getByProf(@PathVariable Integer idProf) {
-        // Appelle repository.findByProf_IdUtilisateur(idProf)
-        return coursService.findByProf(idProf);
-    }
-
-    // ----------------------------------------------
-
     @Operation(summary = "Créer un nouveau cours")
     @ApiResponse(responseCode = "201", description = "Cours créé avec succès")
     @PostMapping

@@ -39,16 +39,16 @@ public class AssiduiteController {
 
     @Operation(summary = "Lister les absences d'un étudiant", description = "Permet d'afficher le dossier d'assiduité complet d'un élève.")
     @GetMapping("/etudiant/{idEtudiant}")
-    public List<Assiduite> getByEtudiant(@PathVariable Integer idEtudiant) {
+    public List<Assiduite> getByEtablissement(@PathVariable Integer idEtablissement) {
         // À ajouter dans ton service
-        return assiduiteService.findByEtudiant(idEtudiant);
+        return assiduiteService.listerParEtablissement(idEtablissement);
     }
 
-    @Operation(summary = "Lister les absences non justifiées", description = "Pratique pour les admins qui doivent relancer les parents/étudiants.")
-    @GetMapping("/non-justifiees")
-    public List<Assiduite> getNonJustifiees() {
-        // À ajouter dans ton service (filtre sur le boolean justifiee == false)
-        return assiduiteService.findNonJustifiees();
+    @Operation(summary = "Lister les absences d'un étudiant", description = "Permet d'afficher le dossier d'assiduité complet d'un élève.")
+    @GetMapping("/etudiant/{idEtudiant}")
+    public List<Assiduite> getByEtablissementAndClasse(@PathVariable Integer idEtablissement, @PathVariable Integer idClasse) {
+        // À ajouter dans ton service
+        return assiduiteService.listerParClasseEtEtablissement(idClasse, idClasse);
     }
 
     // ---------------------------------------

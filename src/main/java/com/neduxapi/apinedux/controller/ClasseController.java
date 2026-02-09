@@ -35,24 +35,6 @@ public class ClasseController {
         return classe != null ? ResponseEntity.ok(classe) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS MÉTIER AJOUTÉS ---
-
-    @Operation(summary = "Lister les classes par Filière", description = "Permet de filtrer les classes appartenant à une filière spécifique (ex: L3 Info)")
-    @GetMapping("/filiere/{idFiliere}")
-    public List<Classe> getByFiliere(@PathVariable Integer idFiliere) {
-        // Tu devras ajouter cette méthode dans ton ClasseService
-        return classeService.findByFiliere(idFiliere);
-    }
-
-    @Operation(summary = "Lister les classes par Année Scolaire")
-    @GetMapping("/annee/{idAnnee}")
-    public List<Classe> getByAnnee(@PathVariable Integer idAnnee) {
-        // Tu devras ajouter cette méthode dans ton ClasseService
-        return classeService.findByAnnee(idAnnee);
-    }
-
-    // --------------------------------
-
     @Operation(summary = "Créer une nouvelle classe")
     @ApiResponse(responseCode = "201", description = "Classe créée avec succès")
     @PostMapping

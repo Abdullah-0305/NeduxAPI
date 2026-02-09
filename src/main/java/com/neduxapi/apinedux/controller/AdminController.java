@@ -35,12 +35,6 @@ public class AdminController {
         return admin != null ? ResponseEntity.ok(admin) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Rechercher par département", description = "Filtre les admins par département (ex: Informatique, Scolarité)")
-    @GetMapping("/departement/{dept}")
-    public List<Admin> getByDepartement(@PathVariable String dept) {
-        return adminService.findByDepartement(dept);
-    }
-
     @Operation(
             summary = "Mettre à jour un administrateur",
             description = "Met à jour les informations d'un admin. L'ID de l'URL est prioritaire sur celui du body."

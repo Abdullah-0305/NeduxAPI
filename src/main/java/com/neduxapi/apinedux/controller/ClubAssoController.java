@@ -35,16 +35,6 @@ public class ClubAssoController {
         return clubAsso != null ? ResponseEntity.ok(clubAsso) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINT MÉTIER ---
-
-    @Operation(summary = "Rechercher par thématique", description = "Filtre les clubs par catégorie (ex: Sport, Musique, Tech)")
-    @GetMapping("/thematique/{thematique}")
-    public List<ClubAsso> getByThematique(@PathVariable String thematique) {
-        return clubAssoService.findByThematique(thematique);
-    }
-
-    // -----------------------
-
     @Operation(summary = "Créer un nouveau club")
     @ApiResponse(responseCode = "201", description = "Club créé avec succès")
     @PostMapping

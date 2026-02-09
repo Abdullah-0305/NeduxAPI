@@ -14,10 +14,10 @@ public class AssiduiteService {
     private final AssiduiteRepository assiduiteRepository;
 
     // --- CRUD DE BASE ---
-    public Assiduite creer(Assiduite a) { return assiduiteRepository.save(a); }
-    public List<Assiduite> listerTout() { return assiduiteRepository.findAll(); }
-    public Assiduite obtenirParId(Integer id) { return assiduiteRepository.findById(id).orElse(null); }
-    public void supprimer(Integer id) { assiduiteRepository.deleteById(id); }
+    public Assiduite save(Assiduite a) { return assiduiteRepository.save(a); }
+    public List<Assiduite> findAll() { return assiduiteRepository.findAll(); }
+    public Assiduite findById(Integer id) { return assiduiteRepository.findById(id).orElse(null); }
+    public void deleteById(Integer id) { assiduiteRepository.deleteById(id); }
 
     // --- MÉTIER : FILTRAGE DES ABSENCES ---
 

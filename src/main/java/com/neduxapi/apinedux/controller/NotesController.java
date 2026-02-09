@@ -35,12 +35,6 @@ public class NotesController {
         return note != null ? ResponseEntity.ok(note) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Lister les notes d'un étudiant")
-    @GetMapping("/etudiant/{idEtudiant}")
-    public List<Notes> getByEtudiant(@PathVariable Integer idEtudiant) {
-        return noteService.findByEtudiant(idEtudiant);
-    }
-
     @Operation(summary = "Créer une nouvelle note")
     @ApiResponse(responseCode = "201", description = "Note enregistrée avec succès")
     @PostMapping

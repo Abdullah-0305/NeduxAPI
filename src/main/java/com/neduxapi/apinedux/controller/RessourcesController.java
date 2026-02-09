@@ -35,17 +35,6 @@ public class RessourcesController {
         return ressources != null ? ResponseEntity.ok(ressources) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS MÉTIER ---
-
-    @Operation(summary = "Lister les ressources par Filière", description = "Permet de voir les matières enseignées dans une filière précise.")
-    @GetMapping("/filiere/{idFiliere}")
-    public List<Ressources> getByFiliere(@PathVariable Integer idFiliere) {
-        // Appelle repository.findByFiliere_IdFiliere(idFiliere)
-        return ressourcesService.findByFiliere(idFiliere);
-    }
-
-    // -----------------------
-
     @Operation(summary = "Créer une nouvelle ressource")
     @ApiResponse(responseCode = "201", description = "Ressource créée avec succès")
     @PostMapping

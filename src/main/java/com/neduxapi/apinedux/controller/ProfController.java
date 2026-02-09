@@ -35,16 +35,6 @@ public class ProfController {
         return prof != null ? ResponseEntity.ok(prof) : ResponseEntity.notFound().build();
     }
 
-    // --- NOUVEAUX ENDPOINTS UTILES ---
-
-    @Operation(summary = "Rechercher par spécialité", description = "Permet de lister tous les profs d'un domaine (ex: Informatique, Mathématiques)")
-    @GetMapping("/specialite/{specialite}")
-    public List<Prof> getBySpecialite(@PathVariable String specialite) {
-        return profService.findBySpecialite(specialite);
-    }
-
-    // ---------------------------------
-
     @Operation(
             summary = "Mettre à jour un prof",
             description = "Met à jour les informations d'un prof existant (nom, spécialité, etc.)."

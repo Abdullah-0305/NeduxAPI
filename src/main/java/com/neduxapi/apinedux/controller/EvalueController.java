@@ -35,24 +35,6 @@ public class EvalueController {
         return evalue != null ? ResponseEntity.ok(evalue) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS MÉTIER (BULLETIN DE NOTES) ---
-
-    @Operation(summary = "Lister les notes d'un étudiant", description = "Permet de générer le bulletin de notes d'un élève.")
-    @GetMapping("/etudiant/{idEtudiant}")
-    public List<Evalue> getByEtudiant(@PathVariable Integer idEtudiant) {
-        // Appelle repository.findByEtudiant_IdUtilisateur(idEtudiant)
-        return evalueService.findByEtudiant(idEtudiant);
-    }
-
-    @Operation(summary = "Lister les notes pour une matière", description = "Utile pour voir les résultats d'un groupe sur un module précis.")
-    @GetMapping("/ressource/{idRessource}")
-    public List<Evalue> getByRessource(@PathVariable Integer idRessource) {
-        // Appelle repository.findByRessource_IdRessource(idRessource)
-        return evalueService.findByRessource(idRessource);
-    }
-
-    // --------------------------------------------
-
     @Operation(summary = "Enregistrer une nouvelle note")
     @ApiResponse(responseCode = "201", description = "Note enregistrée avec succès")
     @PostMapping
@@ -66,7 +48,6 @@ public class EvalueController {
         if (evalueService.findById(id) == null) {
             return ResponseEntity.notFound().build();
         }
-        evalue.setId(id); // Assure-toi que le champ s'appelle 'id' ou 'idEvalue'
         return ResponseEntity.ok(evalueService.save(evalue));
     }
 

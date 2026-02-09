@@ -35,24 +35,6 @@ public class SOccupeController {
         return occupation != null ? ResponseEntity.ok(occupation) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS DE TRAÇABILITÉ ---
-
-    @Operation(summary = "Lister les actions d'un administrateur spécifique")
-    @GetMapping("/admin/{idAdmin}")
-    public List<SOccupe> getByAdmin(@PathVariable Integer idAdmin) {
-        // Appelle repository.findByAdmin_IdUtilisateur(idAdmin)
-        return sOccupeService.findByAdmin(idAdmin);
-    }
-
-    @Operation(summary = "Lister l'historique des changements d'une filière")
-    @GetMapping("/filiere/{idFiliere}")
-    public List<SOccupe> getByFiliere(@PathVariable Integer idFiliere) {
-        // Appelle repository.findByFiliere_IdFiliere(idFiliere)
-        return sOccupeService.findByFiliere(idFiliere);
-    }
-
-    // --------------------------------
-
     @Operation(summary = "Enregistrer une nouvelle action d'administration")
     @ApiResponse(responseCode = "201", description = "Action enregistrée dans l'historique")
     @PostMapping

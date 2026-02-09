@@ -28,24 +28,6 @@ public class ComposeController {
         return composeService.findAll();
     }
 
-    // --- ENDPOINTS MÉTIER CRUCIAUX ---
-
-    @Operation(summary = "Lister les membres d'un club", description = "Retourne tous les étudiants inscrits à un club spécifique.")
-    @GetMapping("/club/{idClub}")
-    public List<Compose> getByClub(@PathVariable Integer idClub) {
-        // À ajouter dans ton service : appelle repository.findByClub_IdClub(idClub)
-        return composeService.findByClub(idClub);
-    }
-
-    @Operation(summary = "Lister les clubs d'un étudiant", description = "Permet de voir à quelles associations un élève participe.")
-    @GetMapping("/etudiant/{idEtudiant}")
-    public List<Compose> getByEtudiant(@PathVariable Integer idEtudiant) {
-        // À ajouter dans ton service : appelle repository.findByEtudiant_IdUtilisateur(idEtudiant)
-        return composeService.findByEtudiant(idEtudiant);
-    }
-
-    // ---------------------------------
-
     @Operation(summary = "Inscrire un étudiant à un club (Adhésion)")
     @ApiResponse(responseCode = "201", description = "Adhésion enregistrée")
     @PostMapping

@@ -35,14 +35,6 @@ public class EtablissementController {
         return etab != null ? ResponseEntity.ok(etab) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Rechercher par code", description = "Permet de vérifier les détails d'une école via son code d'inscription.")
-    @GetMapping("/code/{code}")
-    public ResponseEntity<Etablissement> getByCode(@PathVariable String code) {
-        return etablissementService.findByCode(code)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
-
     @Operation(summary = "Créer un nouvel établissement")
     @ApiResponse(responseCode = "201", description = "Etablissement créé avec succès")
     @PostMapping

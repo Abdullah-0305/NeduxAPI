@@ -40,17 +40,17 @@ public class EtudiantController {
 
     @Operation(summary = "Rechercher par numéro étudiant", description = "Pratique pour retrouver un dossier spécifique rapidement.")
     @GetMapping("/search")
-    public ResponseEntity<Etudiant> getByNumero(@RequestParam String numero) {
+    public ResponseEntity<List<Etudiant>> getByNumero(@PathVariable Integer idEtablissement) {
         // Tu devras ajouter cette méthode dans ton Service/Repository
-        Etudiant etudiant = etudiantService.findByNumeroEtudiant(numero);
+        List<Etudiant> etudiant = etudiantService.findByEtablissement(idEtablissement);
         return etudiant != null ? ResponseEntity.ok(etudiant) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Lister les étudiants d'une classe", description = "Retourne tous les étudiants appartenant à l'ID de classe spécifié.")
+    @Operation(summary = "Lister les étudiants d'une classe", description = "Retourne tous les étudiants appartenant à l'ID de classe spécifié et l'ID de l'établissement.")
     @GetMapping("/classe/{idClasse}")
-    public List<Etudiant> getByClasse(@PathVariable Integer idClasse) {
+    public List<Etudiant> getByClasse(@PathVariable Integer idClasse, @PathVariable Integer idEtablissement ) {
         // On utilise la méthode de filtrage par classe qu'on a vue plus tôt
-        return etudiantService.findByClasse(idClasse);
+        return etudiantService.findByClasseAndEtablissement(idClasse, idEtablissement);
     }
 
     // ---------------------------------

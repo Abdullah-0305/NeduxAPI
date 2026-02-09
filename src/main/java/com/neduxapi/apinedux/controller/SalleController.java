@@ -35,17 +35,6 @@ public class SalleController {
         return salle != null ? ResponseEntity.ok(salle) : ResponseEntity.notFound().build();
     }
 
-    // --- ENDPOINTS MÉTIER ---
-
-    @Operation(summary = "Rechercher par capacité minimum", description = "Trouver des salles pouvant accueillir au moins X personnes.")
-    @GetMapping("/capacite/{min}")
-    public List<Salle> getByCapacite(@PathVariable Integer min) {
-        // À ajouter dans ton repository : findByCapaciteGreaterThanEqual
-        return salleService.findByCapaciteMin(min);
-    }
-
-    // -----------------------
-
     @Operation(summary = "Créer une nouvelle salle")
     @ApiResponse(responseCode = "201", description = "Salle créée avec succès")
     @PostMapping

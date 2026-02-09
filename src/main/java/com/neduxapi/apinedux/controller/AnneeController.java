@@ -44,11 +44,10 @@ public class AnneeController {
 
     @Operation(summary = "Mettre à jour une année existante")
     @PutMapping("/{id}")
-    public ResponseEntity<Annee> update(@PathVariable Integer id, @RequestBody Annee annee) {
-        if (anneeService.findById(id) == null) {
+    public ResponseEntity<Annee> update( @RequestBody Annee annee) {
+        if (anneeService.findById(annee.getIdAnnee()) == null) {
             return ResponseEntity.notFound().build();
         }
-        annee.setId(id);
         return ResponseEntity.ok(anneeService.save(annee));
     }
 

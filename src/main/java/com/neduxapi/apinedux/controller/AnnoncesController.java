@@ -28,12 +28,6 @@ public class AnnoncesController {
         return annoncesService.findAll();
     }
 
-    @Operation(summary = "Récupérer les annonces actives", description = "Filtre les annonces dont la date d'expiration n'est pas passée.")
-    @GetMapping("/actives")
-    public List<Annonces> getActives() {
-        return annoncesService.findActiveAnnonces();
-    }
-
     @Operation(summary = "Récupérer une annonce par son ID")
     @GetMapping("/{id}")
     public ResponseEntity<Annonces> getById(@PathVariable Integer id) {
@@ -50,11 +44,10 @@ public class AnnoncesController {
 
     @Operation(summary = "Mettre à jour une annonce")
     @PutMapping("/{id}")
-    public ResponseEntity<Annonces> update(@PathVariable Integer id, @RequestBody Annonces annonce) {
-        if (annoncesService.findById(id) == null) {
+    public ResponseEntity<Annonces> update(@RequestBody Annonces annonce) {
+        if (annoncesService.findById(annonce.getIdAnnonce()) == null) {
             return ResponseEntity.notFound().build();
         }
-        annonce.setIdAnnonce(id); // On s'assure de l'ID pour le champ idAnnonce
         return ResponseEntity.ok(annoncesService.save(annonce));
     }
 
