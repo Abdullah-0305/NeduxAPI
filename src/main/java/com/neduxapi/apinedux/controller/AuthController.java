@@ -90,18 +90,18 @@ public class AuthController {
             String role = request.getRole().toUpperCase();
 
             switch (role) {
-                case "ETUDIANT":
+                case "Etu":
                     Etudiant etu = new Etudiant();
                     mapCommonFields(request, etu, etab);
                     // Le service se charge du hashage et de la génération du numéro étudiant
                     return ResponseEntity.ok(etudiantService.save(etu));
 
-                case "PROF":
+                case "Prof":
                     Prof prof = new Prof();
                     mapCommonFields(request, prof, etab);
                     return ResponseEntity.ok(profService.save(prof));
 
-                case "ADMIN":
+                case "Admin":
                     Admin admin = new Admin();
                     mapCommonFields(request, admin, etab);
                     return ResponseEntity.ok(adminService.save(admin));
