@@ -23,6 +23,10 @@ public class UtilisateurService {
         utilisateurRepository.deleteById(id);
     }
 
+    public boolean existsByUsername(String username){
+        return utilisateurRepository.existsByNomUtilisateur(username);
+    }
+
     public Utilisateur login(String username, String passwordEnClair) {
         // 1. Chercher l'utilisateur par son nom d'utilisateur
         Utilisateur utilisateur = utilisateurRepository.findByNomUtilisateur(username)

@@ -11,4 +11,6 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Intege
     // Pour l'authentification
     Optional<Utilisateur> findByNomUtilisateur(String nomUtilisateur);
     Optional<Utilisateur> findByMail(String mail);
+
+    boolean existsByNomUtilisateur(String nomUtilisateur);
 }
