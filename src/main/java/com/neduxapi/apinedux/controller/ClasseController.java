@@ -1,6 +1,7 @@
 package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.entities.Classe;
+import com.neduxapi.apinedux.entities.Etablissement;
 import com.neduxapi.apinedux.services.ClasseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -36,10 +37,21 @@ public class ClasseController {
     }
 
     @Operation(summary = "Créer une nouvelle classe")
-    @ApiResponse(responseCode = "201", description = "Classe créée avec succès")
-    @PostMapping
-    public Classe create(@RequestBody Classe classe) {
-        return classeService.save(classe);
+    @PostMapping("/{idEtablissement}")
+    public ResponseEntity<Classe> create(
+            @PathVariable Integer idEtablissement,
+            @RequestBody Classe classe) {
+
+        // 1. On lie l'établissement via l'ID de l'URL
+        Etablissement etab = new Etablissement();
+        etab.setIdEtablissement(idEtablissement);
+        classe.setEtablissement(etab);
+
+        // 2. Optionnel : Tu peux aussi lier l'année active ici si ton service ne le fait pas
+        // Annee anneeActive = anneeService.findActive();
+        // classe.setAnnee(anneeActive);
+
+        return ResponseEntity.status(201).body(classeService.save(classe));
     }
 
     @Operation(summary = "Mettre à jour une classe existante")
