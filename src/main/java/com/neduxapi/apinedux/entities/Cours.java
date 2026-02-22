@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -40,5 +41,6 @@ public class Cours {
 
     // Lien inverse pour l'appel (Assiduité)
     @OneToMany(mappedBy = "cours")
+    @JsonIgnore
     private List<Assiduite> appels;
 }

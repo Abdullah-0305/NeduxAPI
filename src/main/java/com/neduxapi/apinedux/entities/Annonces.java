@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,13 +30,16 @@ public class Annonces {
 
     @ManyToOne
     @JoinColumn(name = "id_admin")
+    @JsonIgnore
     private Admin admin; // Pour les annonces administratives
 
     @ManyToOne
     @JoinColumn(name = "id_prof")
+    @JsonIgnore
     private Prof prof; // Les profs peuvent aussi communiquer avec leurs classes
 
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
+    @JsonIgnore
     private Etablissement etablissement; // Lien racine pour NEDUX
 }

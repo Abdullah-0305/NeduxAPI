@@ -54,7 +54,7 @@ INSERT INTO nedux.classes (id_classe, nom_classe, niveau, id_etablissement, id_a
 -- 3. UTILISATEURS (Avec mot de passe haché BCrypt : password123)
 -- Hash : $2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS
 INSERT INTO nedux.utilisateur (id_utilisateur, nom, prenom, mail, nom_utilisateur, mot_de_passe, id_etablissement, type_utilisateur) VALUES
-(1, 'Abdullah', 'Admin', 'abdullah@nedux.fr', 'abdullah@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
+(1, 'Tagari', 'Abdullah', 'abdullah@nedux.fr', 'abdullah@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
 (2, 'Dupond', 'Jean', 'j.dupond@paris.fr', 'j.dupond@paris.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Prof'),
 (3, 'Bernard', 'Lucas', 'l.bernard@student.fr', 'l.bernard@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Etudiant'),
 (4, 'Durand', 'Thomas', 't.durand@student.fr', 't.durand@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'Etudiant'),

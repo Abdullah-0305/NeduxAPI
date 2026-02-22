@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -30,9 +31,11 @@ public class Ressources {
 
     // Lien inverse vers les cours (EDT)
     @OneToMany(mappedBy = "ressource")
+    @JsonIgnore
     private List<Cours> cours;
 
     // Lien inverse vers les notes des étudiants
     @OneToMany(mappedBy = "ressource")
+    @JsonIgnore
     private List<Evalue> evaluations;
 }

@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,5 +38,6 @@ public class Justificatif {
 
     // Lien inverse vers les absences liées à ce document
     @OneToMany(mappedBy = "justificatif")
+    @JsonIgnore
     private List<Assiduite> absences;
 }

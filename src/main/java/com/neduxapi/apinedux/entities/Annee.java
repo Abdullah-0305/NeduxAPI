@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,5 +23,6 @@ public class Annee {
 
     // Lien inverse vers les classes pour la visibilité
     @OneToMany(mappedBy = "annee")
+    @JsonIgnore
     private List<Classe> classes;
 }

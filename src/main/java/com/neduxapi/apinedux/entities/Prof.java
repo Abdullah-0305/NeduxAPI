@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,5 +18,6 @@ public class Prof extends Utilisateur {
 
     // Correction : mappedBy doit pointer vers l'attribut 'prof' dans l'entité Cours
     @OneToMany(mappedBy = "prof")
+    @JsonIgnore
     private List<Cours> coursDonnes;
 }

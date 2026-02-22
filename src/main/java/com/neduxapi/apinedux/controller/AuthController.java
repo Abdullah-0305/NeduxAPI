@@ -55,6 +55,8 @@ public class AuthController {
 
             // 3. Construction de la réponse enrichie pour le Front (C#/Flutter)
             Map<String, Object> response = new HashMap<>();
+            response.put("nom", user.getNom());
+            response.put("prenom", user.getPrenom());
             response.put("token", token);
             response.put("id", user.getIdUtilisateur());
             response.put("username", user.getNomUtilisateur());

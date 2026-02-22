@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -24,9 +25,11 @@ public class Etablissement {
 
     // Les utilisateurs rattachés (Admins, Profs, Etudiants)
     @OneToMany(mappedBy = "etablissement")
+    @JsonIgnore
     private List<Utilisateur> utilisateurs;
 
     // Les clubs/associations de l'école
     @OneToMany(mappedBy = "etablissement")
+    @JsonIgnore
     private List<ClubAsso> clubs;
 }

@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,5 +35,6 @@ public class Notes {
 
     // Lien inverse vers la table de liaison Evalue
     @OneToMany(mappedBy = "note")
+    @JsonIgnore
     private List<Evalue> evaluationsEtudiants;
 }

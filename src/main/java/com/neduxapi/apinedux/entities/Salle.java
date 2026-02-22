@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -25,5 +26,6 @@ public class Salle {
 
     // Lien inverse vers les cours pour la cohérence JPA
     @OneToMany(mappedBy = "salle")
+    @JsonIgnore
     private List<Cours> cours;
 }

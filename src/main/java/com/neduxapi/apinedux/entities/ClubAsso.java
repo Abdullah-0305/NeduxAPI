@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,5 +35,6 @@ public class ClubAsso {
 
     // Lien vers les membres du club (via la table de liaison Compose)
     @OneToMany(mappedBy = "club")
+    @JsonIgnore
     private List<Compose> membres;
 }

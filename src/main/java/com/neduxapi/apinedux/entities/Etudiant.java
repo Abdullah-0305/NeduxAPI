@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.neduxapi.apinedux.entities.Utilisateur;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,8 +22,10 @@ public class Etudiant extends Utilisateur {
     private Classe classe; // Lien vers la structure qu'on a créé
 
     @OneToMany(mappedBy = "etudiant")
+    @JsonIgnore
     private List<Assiduite> absences; // Pour le module assiduité
 
     @OneToMany(mappedBy = "etudiant")
+    @JsonIgnore
     private List<Evalue> notes; // Pour le module résultats
 }
