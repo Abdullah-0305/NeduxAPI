@@ -1,5 +1,7 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.AnnonceRequestDTO;
+import com.neduxapi.apinedux.dto.AnnonceResponseDTO;
 import com.neduxapi.apinedux.entities.Annonces;
 import com.neduxapi.apinedux.services.AnnoncesService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -7,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,42 +25,35 @@ public class AnnoncesController {
     @Autowired
     private AnnoncesService annoncesService;
 
-    @Operation(summary = "Récupérer toutes les annonces", description = "Liste exhaustive de toutes les annonces stockées.")
-    @GetMapping
-    public List<Annonces> getAll() {
-        return annoncesService.findAll();
+    // Route Desktop : s'adapte si c'est un Prof ou un Admin qui appelle
+    @GetMapping("/desktop")
+    public ResponseEntity<List<AnnonceResponseDTO>> getForDesktop(
+            @RequestParam Integer userId,
+            @RequestParam String role,
+            @RequestParam Integer idEtab) {
+        return ResponseEntity.ok(annoncesService.listerPourDesktop(userId, role, idEtab));
     }
 
-    @Operation(summary = "Récupérer une annonce par son ID")
+    @GetMapping("/mobile")
+    public ResponseEntity<List<AnnonceResponseDTO>> getForMobile(
+            @RequestParam String classeId,
+            @RequestParam Integer idEtab) {
+        return ResponseEntity.ok(annoncesService.listerPourEtudiant(classeId, idEtab));
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<Annonces> getById(@PathVariable Integer id) {
-        Annonces annonce = annoncesService.findById(id);
-        return annonce != null ? ResponseEntity.ok(annonce) : ResponseEntity.notFound().build();
+    public ResponseEntity<AnnonceResponseDTO> getById(@PathVariable Integer id) {
+        return ResponseEntity.ok(annoncesService.findById(id));
     }
 
-    @Operation(summary = "Créer une nouvelle annonce", description = "Enregistre une annonce avec sa priorité et sa cible.")
-    @ApiResponse(responseCode = "200", description = "Annonce créée avec succès")
-    @PostMapping
-    public Annonces create(@RequestBody Annonces annonce) {
-        return annoncesService.save(annonce);
+    @PostMapping("/create")
+    public ResponseEntity<AnnonceResponseDTO> create(@RequestBody AnnonceRequestDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(annoncesService.creerAnnonce(dto));
     }
 
-    @Operation(summary = "Mettre à jour une annonce")
-    @PutMapping("/{id}")
-    public ResponseEntity<Annonces> update(@RequestBody Annonces annonce) {
-        if (annoncesService.findById(annonce.getIdAnnonce()) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(annoncesService.save(annonce));
-    }
-
-    @Operation(summary = "Supprimer une annonce")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (annoncesService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        annoncesService.deleteById(id);
+        annoncesService.supprimer(id);
         return ResponseEntity.noContent().build();
     }
 }
