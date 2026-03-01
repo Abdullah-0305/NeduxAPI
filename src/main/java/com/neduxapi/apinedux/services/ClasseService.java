@@ -27,13 +27,19 @@ public class ClasseService {
     }
 
     public Classe save(Classe classe) {
-        // On cherche l'année active en base
+        // 1. On cherche l'année active
         Annee anneeActive = anneeRepository.findByEstActiveTrue()
                 .orElseThrow(() -> new RuntimeException("Aucune année scolaire active n'a été définie !"));
 
-        // On l'assigne à la classe avant de sauvegarder
-        classe.setAnnee(anneeActive);
+        // 2. Vérification d'unicité : existe-t-il déjà une classe avec ce nom pour CETTE année ?
+        boolean exists = classeRepository.existsByNomClasseAndAnnee(classe.getNomClasse(), anneeActive);
 
+        if (exists) {
+            throw new RuntimeException("Une classe avec le nom '" + classe.getNomClasse() + "' existe déjà pour l'année scolaire en cours.");
+        }
+
+        // 3. On assigne l'année et on sauvegarde
+        classe.setAnnee(anneeActive);
         return classeRepository.save(classe);
     }
 
