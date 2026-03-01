@@ -30,11 +30,6 @@ public class RessourcesService {
         res.setCoefficient(dto.coefficient());
         res.setEtablissement(etablissementRepository.findById(dto.idEtablissement()).orElseThrow());
 
-        if (dto.idsProfesseurs() != null) {
-            List<Prof> profs = profRepository.findAllById(dto.idsProfesseurs());
-            res.setProfesseurs(profs);
-        }
-
         return ressourcesRepository.save(res);
     }
 
@@ -70,9 +65,6 @@ public class RessourcesService {
     }
 
     private RessourceResponseDTO mapToResponseDTO(Ressources res) {
-        List<String> nomsProfs = res.getProfesseurs().stream()
-                .map(p -> p.getNom() + " " + p.getPrenom())
-                .toList();
 
         List<ContenuResponseDTO> supports = res.getContenus().stream()
                 .map(c -> new ContenuResponseDTO(
@@ -87,7 +79,6 @@ public class RessourcesService {
                 res.getIdRessources(),
                 res.getTitre(),
                 res.getCoefficient(),
-                nomsProfs,
                 supports
         );
     }

@@ -16,7 +16,14 @@ public class Prof extends Utilisateur {
 
     private String specialite;
 
-    // Correction : mappedBy doit pointer vers l'attribut 'prof' dans l'entité Cours
+    @ManyToMany
+    @JoinTable(
+            name = "prof_ressources",
+            joinColumns = @JoinColumn(name = "id_prof"),
+            inverseJoinColumns = @JoinColumn(name = "id_ressource")
+    )
+    private List<Ressources> ressources;
+
     @OneToMany(mappedBy = "prof")
     @JsonIgnore
     private List<Cours> coursDonnes;

@@ -27,6 +27,11 @@ public class Utilisateur {
     @Column(nullable = false, length = 50)
     private String mail;
 
+    private String adresse;
+
+    @Column(length = 20)
+    private String telephone;
+
     @Column(nullable = false)
     private String motDePasse;
 

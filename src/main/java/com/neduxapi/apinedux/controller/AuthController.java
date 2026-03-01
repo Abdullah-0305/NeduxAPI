@@ -7,8 +7,6 @@ import com.neduxapi.apinedux.security.JwtService;
 import com.neduxapi.apinedux.services.*;
 import com.neduxapi.apinedux.repositories.EtablissementRepository;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -98,10 +96,6 @@ public class AuthController {
                     // Le service se charge du hashage et de la génération du numéro étudiant
                     return ResponseEntity.ok(etudiantService.save(etu));
 
-                case "PROF":
-                    Prof prof = new Prof();
-                    mapCommonFields(request, prof, etab);
-                    return ResponseEntity.ok(profService.save(prof));
 
                 case "ADMIN":
                     Admin admin = new Admin();

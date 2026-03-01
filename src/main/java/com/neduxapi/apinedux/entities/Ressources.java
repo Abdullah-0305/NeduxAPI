@@ -21,14 +21,6 @@ public class Ressources {
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    @ManyToMany
-    @JoinTable(
-            name = "ressource_profs",
-            joinColumns = @JoinColumn(name = "id_ressource"),
-            inverseJoinColumns = @JoinColumn(name = "id_prof")
-    )
-    private List<Prof> professeurs;
-
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "id_ressource")
     private List<ContenuCours> contenus;

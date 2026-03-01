@@ -10,7 +10,4 @@ public interface RessourcesRepository extends JpaRepository<Ressources, Integer>
 
     // Pour l'admin : voir toutes les matières de son école
     List<Ressources> findByEtablissement_IdEtablissement(Integer idEtab);
-
-    // Pour le prof : voir uniquement ses matières
-    List<Ressources> findByProfesseurs_IdUtilisateur(Integer idProf);
 }

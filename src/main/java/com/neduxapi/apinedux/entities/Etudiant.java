@@ -17,11 +17,6 @@ public class Etudiant extends Utilisateur {
 
     private String numeroEtudiant;
 
-    private String adresse;
-
-    @Column(length = 20)
-    private String telephone;
-
     @ManyToOne
     @JoinColumn(name = "id_classe")
     private Classe classe; // Lien vers la structure qu'on a créé
