@@ -61,7 +61,7 @@ INSERT INTO nedux.utilisateur (id_utilisateur, nom, prenom, mail, nom_utilisateu
 (5, 'Dupond', 'Jean', 'j.dupond@paris.fr', 'j.dupond@paris.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Prof'),
 (6, 'Bernard', 'Lucas', 'l.bernard@student.fr', 'l.bernard@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Etudiant'),
 (7, 'Durand', 'Thomas', 't.durand@student.fr', 't.durand@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'Etudiant'),
-(8, 'Martin', 'Sophie', 's.martin@nedux.fr', 's.martin@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'ADMIN');
+(8, 'Martin', 'Sophie', 's.martin@nedux.fr', 's.martin@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'ADMIN'),
 (9, 'Prof', 'Prof', 'prof@nedux.fr', 'prof@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'PROF');
 
 -- 4. TABLES FILLES (Héritage JOINED)
