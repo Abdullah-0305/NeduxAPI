@@ -1,64 +1,51 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.*;
 import com.neduxapi.apinedux.entities.Ressources;
 import com.neduxapi.apinedux.services.RessourcesService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/ressources")
+@RequiredArgsConstructor
 @CrossOrigin("*")
-@Tag(name = "Ressources", description = "Gestion des modules et matières d'enseignement")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Gestion des Ressources", description = "Endpoints pour la création des matières, l'attribution des professeurs et l'ajout de supports de cours (fichiers).")
 public class RessourcesController {
 
-    @Autowired
-    private RessourcesService ressourcesService;
+    private final RessourcesService ressourcesService;
 
-    @Operation(summary = "Récupérer toutes les ressources")
-    @GetMapping
-    public List<Ressources> getAll() {
-        return ressourcesService.findAll();
-    }
-
-    @Operation(summary = "Récupérer une ressource par son ID")
-    @GetMapping("/{id}")
-    public ResponseEntity<Ressources> getById(@PathVariable Integer id) {
-        Ressources ressources = ressourcesService.findById(id);
-        return ressources != null ? ResponseEntity.ok(ressources) : ResponseEntity.notFound().build();
-    }
-
-    @Operation(summary = "Créer une nouvelle ressource")
-    @ApiResponse(responseCode = "201", description = "Ressource créée avec succès")
+    @Operation(summary = "Créer une matière (Admin Desktop)")
     @PostMapping
-    public ResponseEntity<Ressources> create(@RequestBody Ressources ressources) {
-        return ResponseEntity.status(201).body(ressourcesService.save(ressources));
+    public ResponseEntity<Ressources> create(@RequestBody RessourceRequestDTO dto) {
+        return ResponseEntity.status(201).body(ressourcesService.creerRessource(dto));
     }
 
-    @Operation(summary = "Mettre à jour une ressource existante")
-    @PutMapping("/{id}")
-    public ResponseEntity<Ressources> update(@PathVariable Integer id, @RequestBody Ressources ressources) {
-        if (ressourcesService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
+    @Operation(summary = "Ajouter un support de cours (Prof Desktop / Mobile)")
+    @PostMapping(value = "/{id}/contenu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> addContenu(
+            @PathVariable Integer id,
+            @RequestParam("titre") String titre,
+            @RequestParam(value = "texte", required = false) String texte,
+            @RequestPart(value = "file", required = false) MultipartFile file) {
+        try {
+            ressourcesService.ajouterContenu(id, titre, texte, file);
+            return ResponseEntity.ok("Contenu ajouté avec succès");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
-        ressources.setIdRessources(id); // Vérifie le nom exact de ton champ ID
-        return ResponseEntity.ok(ressourcesService.save(ressources));
     }
 
-    @Operation(summary = "Supprimer une ressource")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (ressourcesService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        ressourcesService.deleteById(id);
-        return ResponseEntity.noContent().build();
+    @Operation(summary = "Lister toutes les matières d'un établissement (Admin Desktop)")
+    @GetMapping("/etablissement/{idEtab}")
+    public ResponseEntity<List<RessourceResponseDTO>> getByEtab(@PathVariable Integer idEtab) {
+        return ResponseEntity.ok(ressourcesService.listerParEtablissement(idEtab));
     }
 }

@@ -11,30 +11,17 @@ import java.util.List;
 @Table(name = "notes")
 @Getter @Setter
 public class Notes {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idNote;
 
-    @Column(length = 50)
-    private String typeEvaluation; // ex: "DS", "Interrogation", "TP"
-
-    @Column(length = 100)
-    private String nomDevoir; // ex: "DS de Java - Héritage"
-
-    // Correction : Double pour autoriser les demi-points
-    private Double noteMax; // ex: 20
-
-    @Column(columnDefinition = "TEXT")
-    private String appreciation; //
-
+    private String typeEvaluation; // "DS", "TP"
+    private String nomDevoir;      // Le nom saisi par le prof lors de l'ajout des notes
+    private Double noteMax;        // ex: 20
     private LocalDate dateSaisie;
+    private Double coefficient;    // Coeff du devoir
 
-    // Correction : Double pour les coefficients (ex: 1.5)
-    private Double coefficient;
-
-    // Lien inverse vers la table de liaison Evalue
-    @OneToMany(mappedBy = "note")
+    @OneToMany(mappedBy = "notesGenerale") // On corrige le lien ici
     @JsonIgnore
     private List<Evalue> evaluationsEtudiants;
 }

@@ -9,20 +9,14 @@ import java.time.LocalDate;
 @Table(name = "evaluations")
 @Getter @Setter
 public class Evalue {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEvalue;
 
-    // La valeur de la note (ex: 15.5)
+    private String appreciation;
     private Double note;
-
-    // Pourcentage ou poids de cette évaluation précise (ex: un DS compte plus qu'un DM)
-    private Double coefficient;
-
+    private Double coefficient; // Coeff spécifique si besoin (souvent hérité de Notes)
     private LocalDate dateEvaluation;
-
-    // Utile pour le découpage des bulletins
     private Integer semestre;
 
     @ManyToOne
@@ -32,4 +26,8 @@ public class Evalue {
     @ManyToOne
     @JoinColumn(name = "id_etudiant")
     private Etudiant etudiant;
+
+    @ManyToOne
+    @JoinColumn(name = "id_note_generale")
+    private Notes notesGenerale;
 }

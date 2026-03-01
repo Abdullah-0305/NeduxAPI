@@ -10,31 +10,29 @@ import java.util.List;
 @Table(name = "ressources")
 @Getter @Setter
 public class Ressources {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idRessources;
 
-    @Column(length = 100, nullable = false)
-    private String titre; // ex: "Programmation Java Avancée"
-
-    @Column(columnDefinition = "TEXT")
-    private String description;
-
-    // AJOUT : Indispensable pour le calcul des moyennes
+    private String titre;
     private Double coefficient;
 
-    // AJOUT : Lien avec la filière comme demandé dans le cahier des charges
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    // Lien inverse vers les cours (EDT)
-    @OneToMany(mappedBy = "ressource")
-    @JsonIgnore
-    private List<Cours> cours;
+    @ManyToMany
+    @JoinTable(
+            name = "ressource_profs",
+            joinColumns = @JoinColumn(name = "id_ressource"),
+            inverseJoinColumns = @JoinColumn(name = "id_prof")
+    )
+    private List<Prof> professeurs;
 
-    // Lien inverse vers les notes des étudiants
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "id_ressource")
+    private List<ContenuCours> contenus;
+
     @OneToMany(mappedBy = "ressource")
     @JsonIgnore
     private List<Evalue> evaluations;
