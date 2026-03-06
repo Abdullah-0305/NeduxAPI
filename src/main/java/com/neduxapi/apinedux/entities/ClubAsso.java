@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -20,21 +19,17 @@ public class ClubAsso {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private String theme; // ex: "Volley Ball", "Photo"
+    private String responsable; // Le nom du Manager (Manager dans le C#)
 
-    private LocalDate dateCreation;
-    private Boolean actif;
+    private String imagePath; // URL de l'image du club
 
-    @ManyToOne
-    @JoinColumn(name = "id_admin")
-    private Admin createur; // L'admin qui a validé la création
+    private Boolean estPublic = true; // Map vers IsPublic (estPublic dans le JSON)
 
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    // Lien vers les membres du club (via la table de liaison Compose)
-    @OneToMany(mappedBy = "club")
+    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Compose> membres;
 }
