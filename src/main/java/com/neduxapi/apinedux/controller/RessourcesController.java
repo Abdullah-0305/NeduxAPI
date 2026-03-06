@@ -48,4 +48,15 @@ public class RessourcesController {
     public ResponseEntity<List<RessourceResponseDTO>> getByEtab(@PathVariable Integer idEtab) {
         return ResponseEntity.ok(ressourcesService.listerParEtablissement(idEtab));
     }
+
+    @Operation(summary = "Supprimer une matière par son nom (Admin Desktop)")
+    @DeleteMapping("/nom/{titre}")
+    public ResponseEntity<String> deleteByNom(@PathVariable String titre) {
+        try {
+            ressourcesService.supprimerParNom(titre);
+            return ResponseEntity.ok("Ressource '" + titre + "' supprimée avec succès.");
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
 }

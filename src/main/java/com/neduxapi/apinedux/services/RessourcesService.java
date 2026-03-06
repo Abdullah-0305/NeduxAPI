@@ -25,10 +25,17 @@ public class RessourcesService {
 
     @Transactional
     public Ressources creerRessource(RessourceRequestDTO dto) {
+        // 1. Vérification d'unicité
+        if (ressourcesRepository.existsByTitre(dto.titre())) {
+            throw new RuntimeException("Une ressource avec le titre '" + dto.titre() + "' existe déjà.");
+        }
+
+        // 2. Création si le titre est libre
         Ressources res = new Ressources();
         res.setTitre(dto.titre());
         res.setCoefficient(dto.coefficient());
-        res.setEtablissement(etablissementRepository.findById(dto.idEtablissement()).orElseThrow());
+        res.setEtablissement(etablissementRepository.findById(dto.idEtablissement())
+                .orElseThrow(() -> new RuntimeException("Établissement non trouvé")));
 
         return ressourcesRepository.save(res);
     }
@@ -81,5 +88,21 @@ public class RessourcesService {
                 res.getCoefficient(),
                 supports
         );
+    }
+
+    @Transactional
+    public void supprimerParNom(String titre) {
+        Ressources res = ressourcesRepository.findByTitre(titre)
+                .orElseThrow(() -> new RuntimeException("Ressource non trouvée avec le titre : " + titre));
+
+        // 1. Délier les évaluations (Notes) si nécessaire
+        // Si tu veux garder les notes sans matière, mets l'ID à null.
+        // Si tu veux tout supprimer :
+        if (res.getEvaluations() != null) {
+            res.getEvaluations().clear();
+        }
+
+        // 2. Suppression effective
+        ressourcesRepository.delete(res);
     }
 }
