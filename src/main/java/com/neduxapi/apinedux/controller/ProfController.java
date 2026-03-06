@@ -39,18 +39,37 @@ public class ProfController {
         return dto != null ? ResponseEntity.ok(dto) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Mettre à jour un prof", description = "Met à jour les informations d'un prof existant.")
+    @Operation(summary = "Mettre à jour un prof", description = "Met à jour les informations d'un prof existant via son DTO.")
     @ApiResponse(responseCode = "200", description = "Prof mis à jour avec succès")
     @ApiResponse(responseCode = "404", description = "Prof non trouvé")
     @PutMapping("/{id}")
-    public ResponseEntity<Prof> update(@PathVariable Integer id, @RequestBody Prof prof) {
+    public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody ProfDTO dto) {
         Prof existingProf = profService.findById(id);
         if (existingProf == null) {
             return ResponseEntity.notFound().build();
         }
-        prof.setIdUtilisateur(id);
-        // On passe null ou une liste d'IDs si tu souhaites aussi mettre à jour les ressources ici
-        return ResponseEntity.ok(profService.save(prof, null));
+
+        // 1. Mise à jour des champs de base
+        existingProf.setNom(dto.getNom());
+        existingProf.setPrenom(dto.getPrenom());
+        existingProf.setMail(dto.getMail());
+        existingProf.setAdresse(dto.getAdresse());
+        existingProf.setTelephone(dto.getTelephone());
+        existingProf.setSpecialite(dto.getSpecialite());
+        existingProf.setNomUtilisateur(dto.getNomUtilisateur());
+
+        // 2. Gestion du mot de passe via le champ 'mdp'
+        // Si le champ mdp n'est pas vide, on l'assigne pour que le service le hache
+        if (dto.getMdp() != null && !dto.getMdp().isBlank()) {
+            existingProf.setMotDePasse(dto.getMdp());
+        }
+
+        try {
+            Prof saved = profService.save(existingProf, dto.getIdsRessources());
+            return ResponseEntity.ok("Le professeur " + saved.getNom() + " a été mis à jour.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur lors de la mise à jour : " + e.getMessage());
+        }
     }
 
     @Operation(summary = "Supprimer un prof")
@@ -63,32 +82,32 @@ public class ProfController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(summary = "Inscription d'un professeur avec affectation de ressources")
+    @Operation(summary = "Inscription d'un professeur")
     @PostMapping("/register/{idEtablissement}")
     public ResponseEntity<?> register(
             @PathVariable Integer idEtablissement,
             @RequestBody ProfDTO dto) {
 
         try {
-            // 1. Création et mapping de l'objet Prof
             Prof prof = new Prof();
             prof.setNom(dto.getNom());
             prof.setPrenom(dto.getPrenom());
             prof.setMail(dto.getMail());
-            prof.setNomUtilisateur(dto.getMail());
-            prof.setMotDePasse(dto.getMotDePasse()); // Sera haché dans le service
+            // Utilisation du nomUtilisateur du DTO, ou du mail par défaut
+            prof.setNomUtilisateur(dto.getNomUtilisateur() != null ? dto.getNomUtilisateur() : dto.getMail());
+
+            // On utilise le champ 'mdp' pour le mot de passe initial
+            prof.setMotDePasse(dto.getMdp());
+
             prof.setAdresse(dto.getAdresse());
             prof.setTelephone(dto.getTelephone());
             prof.setSpecialite(dto.getSpecialite());
 
-            // 2. Liaison établissement
             Etablissement etab = new Etablissement();
             etab.setIdEtablissement(idEtablissement);
             prof.setEtablissement(etab);
 
-            // 3. Sauvegarde via le service
             Prof saved = profService.save(prof, dto.getIdsRessources());
-
             return ResponseEntity.status(HttpStatus.CREATED).body("Professeur enregistré avec succès !");
 
         } catch (Exception e) {

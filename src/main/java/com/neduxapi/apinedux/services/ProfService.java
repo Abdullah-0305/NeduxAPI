@@ -34,18 +34,25 @@ public class ProfService {
 
     @Transactional
     public Prof save(Prof prof, List<Integer> idsRessources) {
-        // 1. Vérification d'unicité (uniquement pour une création)
+        // 1. Unicité (Création seulement)
         if (prof.getIdUtilisateur() == null && utilisateurRepository.existsByNomUtilisateur(prof.getNomUtilisateur())) {
             throw new RuntimeException("Ce nom d'utilisateur est déjà utilisé.");
         }
 
-        // 2. Gestion du hachage du mot de passe
-        if (prof.getIdUtilisateur() == null || utilisateurService.doitEtreHache(prof.getMotDePasse())) {
-            prof.setMotDePasse(passwordEncoder.encode(prof.getMotDePasse()));
+        // 2. Gestion du mot de passe
+        if (prof.getMotDePasse() != null && !prof.getMotDePasse().isEmpty()) {
+            // Si c'est du texte en clair (nouveau mdp ou création), on hache
+            if (utilisateurService.doitEtreHache(prof.getMotDePasse())) {
+                prof.setMotDePasse(passwordEncoder.encode(prof.getMotDePasse()));
+            }
+        } else if (prof.getIdUtilisateur() != null) {
+            // UPDATE : Si le mdp reçu est vide, on récupère l'ancien mdp en base pour ne pas l'effacer
+            Prof enBase = profRepository.findById(prof.getIdUtilisateur()).orElseThrow();
+            prof.setMotDePasse(enBase.getMotDePasse());
         }
 
-        // 3. Gestion de l'affectation des ressources (Many-to-Many)
-        if (idsRessources != null && !idsRessources.isEmpty()) {
+        // 3. Ressources
+        if (idsRessources != null) {
             List<Ressources> ressources = ressourcesRepository.findAllById(idsRessources);
             prof.setRessources(ressources);
         }
@@ -100,6 +107,7 @@ public class ProfService {
                 prof.getMail(),
                 prof.getTelephone(),
                 prof.getSpecialite(),
+                prof.getAdresse(),
                 ressourcesString
         );
     }
