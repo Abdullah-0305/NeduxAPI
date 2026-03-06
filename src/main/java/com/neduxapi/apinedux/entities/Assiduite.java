@@ -3,8 +3,7 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "assiduite")
@@ -15,30 +14,28 @@ public class Assiduite {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idAssiduite;
 
-    // Utile pour l'affichage dans l'historique mobile
-    private LocalDate dateAbsence;
-    private LocalTime heureCours;
+    // Remplacent dateAbsence et heureCours pour plus de précision (début et fin du cours manqué)
+    private LocalDateTime dateDebut;
+    private LocalDateTime dateFin;
 
-    // Statut : "PRESENT", "ABSENT", "RETARD"
+    // Statut synchronisé avec ton Switch C# : "Justifiée", "Non justifiée", "En attente"
     @Column(length = 50)
-    private String status;
+    private String statut;
 
-    // Boolean simple pour savoir si l'admin a validé
-    private Boolean justifie;
-
-    // Le motif saisi par l'étudiant lors de l'envoi
+    // Pour l'historique mobile
     private String motif;
 
     @ManyToOne
     @JoinColumn(name = "id_etudiant")
     private Etudiant etudiant;
 
+    // Le cours concerné
     @ManyToOne
     @JoinColumn(name = "id_cours")
     private Cours cours;
 
-    // Lien vers le document déposé
-    @ManyToOne
+    // Document de preuve (si "Justifiée")
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "id_justificatif")
     private Justificatif justificatif;
 }
