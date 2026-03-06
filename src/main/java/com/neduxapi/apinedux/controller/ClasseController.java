@@ -2,6 +2,7 @@ package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.entities.Classe;
 import com.neduxapi.apinedux.entities.Etablissement;
+import com.neduxapi.apinedux.repositories.RessourcesRepository;
 import com.neduxapi.apinedux.services.ClasseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -14,63 +15,60 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/classes") // Standardisation pluriel
+@RequestMapping("/api") // On part de /api pour matcher tes URLs C#
 @CrossOrigin("*")
-@Tag(name = "Classe", description = "Gestion des classes et des affectations pédagogiques")
-@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Classe")
 public class ClasseController {
 
     @Autowired
     private ClasseService classeService;
 
-    @Operation(summary = "Récupérer toutes les classes")
-    @GetMapping
-    public List<Classe> getAll() {
-        return classeService.findAll();
-    }
+    @Autowired
+    private RessourcesRepository ressourcesRepository;
 
-    @Operation(summary = "Récupérer une classe par son ID")
-    @GetMapping("/{id}")
-    public ResponseEntity<Classe> getById(@PathVariable Integer id) {
-        Classe classe = classeService.findById(id);
-        return classe != null ? ResponseEntity.ok(classe) : ResponseEntity.notFound().build();
-    }
+    // --- ENDPOINTS CLASSIQUES ---
 
-    @Operation(summary = "Créer une nouvelle classe")
-    @PostMapping("/{idEtablissement}")
-    public ResponseEntity<Classe> create(
-            @PathVariable Integer idEtablissement,
-            @RequestBody Classe classe) {
+    @GetMapping("/classes")
+    public List<Classe> getAll() { return classeService.findAll(); }
 
-        // 1. On lie l'établissement via l'ID de l'URL
+    @PostMapping("/classes/{idEtablissement}")
+    public ResponseEntity<Classe> create(@PathVariable Integer idEtablissement, @RequestBody Classe classe) {
         Etablissement etab = new Etablissement();
         etab.setIdEtablissement(idEtablissement);
         classe.setEtablissement(etab);
-
-        // 2. Optionnel : Tu peux aussi lier l'année active ici si ton service ne le fait pas
-        // Annee anneeActive = anneeService.findActive();
-        // classe.setAnnee(anneeActive);
-
         return ResponseEntity.status(201).body(classeService.save(classe));
     }
 
-    @Operation(summary = "Mettre à jour une classe existante")
-    @PutMapping("/{id}")
-    public ResponseEntity<Classe> update(@PathVariable Integer id, @RequestBody Classe classe) {
-        if (classeService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        classe.setIdClasse(id); // On s'assure que l'ID est bien celui de l'URL
-        return ResponseEntity.ok(classeService.save(classe));
-    }
-
-    @Operation(summary = "Supprimer une classe")
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/classes/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (classeService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
         classeService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // --- ENDPOINTS POUR LES RESSOURCES (Appelés par WPF) ---
+
+    @Operation(summary = "A. Récupérer tous les noms de ressources")
+    @GetMapping("/ressources")
+    public List<String> getAllRessources() {
+        return ressourcesRepository.findAll().stream()
+                .map(r -> r.getTitre())
+                .toList();
+    }
+
+    @Operation(summary = "B. Récupérer les noms des ressources d'une classe")
+    @GetMapping("/classes/{className}/ressources")
+    public List<String> getClassResources(@PathVariable String className) {
+        return classeService.getRessourcesByClassName(className);
+    }
+
+    @Operation(summary = "C. Mettre à jour les ressources d'une classe")
+    @PutMapping("/classes/{className}/ressources")
+    public ResponseEntity<String> updateResources(@PathVariable String className, @RequestBody List<String> resources) {
+        try {
+            classeService.updateResources(className, resources);
+            return ResponseEntity.ok("Matières mises à jour pour la classe " + className);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

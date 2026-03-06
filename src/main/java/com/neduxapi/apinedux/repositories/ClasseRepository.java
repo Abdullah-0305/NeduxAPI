@@ -10,4 +10,7 @@ import java.util.List;
 @Repository
 public interface ClasseRepository extends JpaRepository<Classe, Integer> {
     boolean existsByNomClasseAndAnnee(String nom, Annee annee);
+
+    // Pour retrouver la classe quand le C# envoie son nom
+    java.util.Optional<Classe> findByNomClasse(String nomClasse);
 }

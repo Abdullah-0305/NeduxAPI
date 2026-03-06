@@ -15,7 +15,7 @@ public class Classe {
     private Integer idClasse;
 
     @Column(nullable = false)
-    private String nomClasse; // ex: "2ème année Groupe A"
+    private String nomClasse;
 
     private String niveau;
 
@@ -27,12 +27,19 @@ public class Classe {
     @JoinColumn(name = "id_annee", nullable = false)
     private Annee annee;
 
-    // Lien vers les étudiants pour la gestion des élèves
+    // AJOUT : La table de jointure pour les matières de la classe
+    @ManyToMany
+    @JoinTable(
+            name = "classe_ressources",
+            joinColumns = @JoinColumn(name = "id_classe"),
+            inverseJoinColumns = @JoinColumn(name = "id_ressource")
+    )
+    private List<Ressources> ressources = new java.util.ArrayList<>();
+
     @OneToMany(mappedBy = "classe")
     @JsonIgnore
     private List<Etudiant> etudiants;
 
-    // AJOUT : Lien vers les cours pour générer l'emploi du temps par classe
     @OneToMany(mappedBy = "classe")
     @JsonIgnore
     private List<Cours> cours;
