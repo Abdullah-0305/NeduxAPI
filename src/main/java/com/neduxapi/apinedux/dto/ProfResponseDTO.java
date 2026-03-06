@@ -9,6 +9,9 @@ public record ProfResponseDTO(
         String mail,
         String telephone,
         String specialite,
+        String nomUtilisateur,
         String adresse,
-        String nomsRessources // La chaîne "Java, PHP, SQL"
+        // Les deux variables cruciales :
+        List<String> nomsRessources, // Pour la colonne du tableau
+        List<Integer> idsRessources  // Pour savoir quelles cases cocher dans l'update
 ) {}

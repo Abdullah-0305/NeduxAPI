@@ -60,13 +60,13 @@ public class ProfController {
 
         // 2. Gestion du mot de passe via le champ 'mdp'
         // Si le champ mdp n'est pas vide, on l'assigne pour que le service le hache
-        if (dto.getMdp() != null && !dto.getMdp().isBlank()) {
-            existingProf.setMotDePasse(dto.getMdp());
+        if (dto.getMotDePasse() != null && !dto.getMotDePasse().isBlank()) {
+            existingProf.setMotDePasse(dto.getMotDePasse());
         }
 
         try {
             Prof saved = profService.save(existingProf, dto.getIdsRessources());
-            return ResponseEntity.ok("Le professeur " + saved.getNom() + " a été mis à jour.");
+            return ResponseEntity.ok(profService.findByIdDTO(saved.getIdUtilisateur()));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur lors de la mise à jour : " + e.getMessage());
         }
@@ -97,7 +97,7 @@ public class ProfController {
             prof.setNomUtilisateur(dto.getNomUtilisateur() != null ? dto.getNomUtilisateur() : dto.getMail());
 
             // On utilise le champ 'mdp' pour le mot de passe initial
-            prof.setMotDePasse(dto.getMdp());
+            prof.setMotDePasse(dto.getMotDePasse());
 
             prof.setAdresse(dto.getAdresse());
             prof.setTelephone(dto.getTelephone());

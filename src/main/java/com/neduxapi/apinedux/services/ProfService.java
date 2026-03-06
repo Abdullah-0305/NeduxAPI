@@ -92,13 +92,15 @@ public class ProfService {
      * Transforme un Prof en DTO avec les noms des ressources concaténés par des virgules.
      */
     private ProfResponseDTO mapToResponseDTO(Prof prof) {
-        String ressourcesString = "";
+        // 1. On extrait les noms pour l'affichage
+        List<String> noms = prof.getRessources().stream()
+                .map(Ressources::getTitre)
+                .toList();
 
-        if (prof.getRessources() != null && !prof.getRessources().isEmpty()) {
-            ressourcesString = prof.getRessources().stream()
-                    .map(Ressources::getTitre)
-                    .collect(Collectors.joining(", "));
-        }
+        // 2. On extrait les IDs pour la logique de modification
+        List<Integer> ids = prof.getRessources().stream()
+                .map(Ressources::getIdRessources)
+                .toList();
 
         return new ProfResponseDTO(
                 prof.getIdUtilisateur(),
@@ -107,8 +109,10 @@ public class ProfService {
                 prof.getMail(),
                 prof.getTelephone(),
                 prof.getSpecialite(),
+                prof.getNomUtilisateur(),
                 prof.getAdresse(),
-                ressourcesString
+                noms, // Envoi de la liste ["Maths", "Physique"]
+                ids   // Envoi de la liste [1, 5]
         );
     }
 }

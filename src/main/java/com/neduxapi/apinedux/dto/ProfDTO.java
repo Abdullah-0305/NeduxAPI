@@ -14,6 +14,5 @@ public class ProfDTO {
     private String adresse;
     private String telephone;
     private String specialite;
-    private String mdp;
     private List<Integer> idsRessources; // Liste des IDs des matières qu'il enseigne
 }
