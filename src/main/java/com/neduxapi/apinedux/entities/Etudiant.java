@@ -12,6 +12,7 @@ import java.util.List;
 @Entity
 @Table(name = "etudiants")
 @PrimaryKeyJoinColumn(name = "id_utilisateur")
+@DiscriminatorValue("ETUDIANT")
 @Getter @Setter @NoArgsConstructor
 public class Etudiant extends Utilisateur {
 

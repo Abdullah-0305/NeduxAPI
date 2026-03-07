@@ -10,6 +10,7 @@ import java.util.List;
 @Entity
 @Table(name = "enseignants") // Plus explicite pour le panel admin
 @PrimaryKeyJoinColumn(name = "id_utilisateur")
+@DiscriminatorValue("PROF")
 @Getter @Setter
 @NoArgsConstructor
 public class Prof extends Utilisateur {
