@@ -45,13 +45,24 @@ public class ClubAssoService {
     }
 
     private ClubResponseDTO mapToDTO(ClubAsso club) {
+        // 1. On définit la base de l'URL de ton serveur
+        String baseUrl = "http://localhost:8080/uploads/";
+
+        // 2. On gère l'image : si le champ est vide en base, on met une image par défaut
+        String fileName = (club.getImagePath() != null && !club.getImagePath().isEmpty())
+                ? club.getImagePath()
+                : "default_club.png";
+
+        // 3. On construit l'URL complète
+        String fullImagePath = baseUrl + fileName;
+
         return new ClubResponseDTO(
                 club.getIdClub(),
                 club.getNomClub(),
                 club.getDescription(),
                 club.getResponsable(),
-                club.getImagePath(),
-                // Utilise Boolean.TRUE.equals() pour éviter le NullPointerException
+                fullImagePath, // C'est cette URL que le WPF va binder
+                // Sécurité anti-Null pour le boolean
                 Boolean.TRUE.equals(club.getEstPublic())
         );
     }
