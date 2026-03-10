@@ -114,4 +114,10 @@ public class ProfController {
             return ResponseEntity.badRequest().body("Erreur lors de l'inscription : " + e.getMessage());
         }
     }
+
+    @Operation(summary = "Récupérer les profs par ressource (matière)")
+    @GetMapping("/ressource/{idRessource}")
+    public List<ProfResponseDTO> getByRessource(@PathVariable Integer idRessource) {
+        return profService.findByRessource(idRessource);
+    }
 }

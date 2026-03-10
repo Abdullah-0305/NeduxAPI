@@ -88,6 +88,13 @@ public class ProfService {
         profRepository.deleteById(id);
     }
 
+    public List<ProfResponseDTO> findByRessource(Integer idRessource) {
+        return profRepository.findByRessources_IdRessources(idRessource)
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
+    }
+
     /**
      * Transforme un Prof en DTO avec les noms des ressources concaténés par des virgules.
      */

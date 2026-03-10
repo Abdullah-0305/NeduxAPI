@@ -40,7 +40,7 @@ public class Cours {
     private Classe classe; // La classe qui suit le cours
 
     // Lien inverse pour l'appel (Assiduité)
-    @OneToMany(mappedBy = "cours")
+    @OneToMany(mappedBy = "cours", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Assiduite> appels;
 }

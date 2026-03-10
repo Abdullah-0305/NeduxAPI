@@ -6,6 +6,8 @@ import com.neduxapi.apinedux.repositories.SalleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -28,5 +30,9 @@ public class SalleService {
 
     public void deleteById(Integer id) {
         salleRepository.deleteById(id);
+    }
+
+    public List<Salle> findAvailable(LocalDate date, LocalTime start, LocalTime end) {
+        return salleRepository.findAvailableRooms(date, start, end);
     }
 }
