@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "annonces")
@@ -19,27 +20,21 @@ public class Annonces {
     @Column(columnDefinition = "TEXT")
     private String contenu;
 
-    // Utilisation de LocalDateTime pour un tri précis sur le fil d'actualité
-    private LocalDateTime datePublication;
-    private LocalDateTime dateExpiration;
+    private LocalDateTime datePublication = LocalDateTime.now();
 
-    private String priorite; // ex: "Haute", "Normale"
-
-    // "cible" peut être un ID de classe, de filière ou "TOUS"
+    // Cible : "TOUT_LE_MONDE", "PROFESSEURS", "ELEVES"
     private String cible;
 
     @ManyToOne
-    @JoinColumn(name = "id_admin")
-    @JsonIgnore
-    private Admin admin; // Pour les annonces administratives
-
-    @ManyToOne
-    @JoinColumn(name = "id_prof")
-    @JsonIgnore
-    private Prof prof; // Les profs peuvent aussi communiquer avec leurs classes
+    @JoinColumn(name = "id_expediteur")
+    private Utilisateur expediteur;
 
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
+    private Etablissement etablissement;
+
+    // Relation pour gérer le "Lu" par utilisateur
+    @OneToMany(mappedBy = "annonce", cascade = CascadeType.ALL)
     @JsonIgnore
-    private Etablissement etablissement; // Lien racine pour NEDUX
+    private List<AnnonceVue> lectures;
 }

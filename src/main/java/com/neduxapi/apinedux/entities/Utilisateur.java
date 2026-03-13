@@ -41,4 +41,18 @@ public class Utilisateur {
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
+
+    // Dans Utilisateur.java
+
+    @Transient // Cette annotation dit à Hibernate de ne pas créer de colonne "role"
+    public String getRole() {
+        if (this instanceof Admin) {
+            return "ADMIN";
+        } else if (this instanceof Prof) {
+            return "PROFESSEUR";
+        } else if (this instanceof Etudiant) {
+            return "ELEVE";
+        }
+        return "USER";
+    }
 }

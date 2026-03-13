@@ -11,16 +11,15 @@ import java.util.List;
 @Repository
 public interface AnnoncesRepository extends JpaRepository<Annonces, Integer> {
 
+    /**
+     * Récupère les annonces visibles par un utilisateur selon son rôle et son établissement.
+     * On récupère : Les annonces pour "Tout le monde" OU les annonces spécifiques à son rôle.
+     */
     @Query("SELECT a FROM Annonces a WHERE a.etablissement.idEtablissement = :idEtab " +
-            "AND (a.cible = 'TOUS' OR a.cible = 'PROF' OR a.prof.idUtilisateur = :profId) " +
+            "AND (a.cible = 'Tout le monde' OR a.cible = :role) " +
             "ORDER BY a.datePublication DESC")
-    List<Annonces> findAnnoncesPourProf(@Param("profId") Integer profId, @Param("idEtab") Integer idEtablissement);
+    List<Annonces> findByCibleAndEtablissement(@Param("role") String role, @Param("idEtab") Integer idEtab);
 
-    @Query("SELECT a FROM Annonces a WHERE a.etablissement.idEtablissement = :idEtab " +
-            "AND (a.cible = 'TOUS' OR a.cible = 'ETUDIANT' OR a.cible = :classeId) " +
-            "AND (a.dateExpiration IS NULL OR a.dateExpiration > CURRENT_TIMESTAMP) " +
-            "ORDER BY a.datePublication DESC")
-    List<Annonces> findAnnoncesPourEtudiant(@Param("classeId") String classeId, @Param("idEtab") Integer idEtablissement);
-
-    List<Annonces> findByEtablissement_IdEtablissementOrderByDatePublicationDesc(Integer idEtablissement);
+    // Pour l'admin : voir absolument tout ce qui a été envoyé dans son établissement
+    List<Annonces> findByEtablissement_IdEtablissementOrderByDatePublicationDesc(Integer idEtab);
 }

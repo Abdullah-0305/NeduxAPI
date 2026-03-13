@@ -1,103 +1,95 @@
 package com.neduxapi.apinedux.services;
 
-import com.neduxapi.apinedux.dto.AnnonceRequestDTO;
-import com.neduxapi.apinedux.dto.AnnonceResponseDTO;
+import com.neduxapi.apinedux.dto.AnnonceDTO;
+import com.neduxapi.apinedux.entities.AnnonceVue;
 import com.neduxapi.apinedux.entities.Annonces;
-import com.neduxapi.apinedux.repositories.AdminRepository;
+import com.neduxapi.apinedux.entities.Utilisateur;
+import com.neduxapi.apinedux.repositories.AnnonceVueRepository;
 import com.neduxapi.apinedux.repositories.AnnoncesRepository;
-import com.neduxapi.apinedux.repositories.EtablissementRepository;
-import com.neduxapi.apinedux.repositories.ProfRepository;
+import com.neduxapi.apinedux.repositories.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class AnnoncesService {
 
     private final AnnoncesRepository annoncesRepository;
-    private final AdminRepository adminRepository;
-    private final ProfRepository profRepository;
-    private final EtablissementRepository etablissementRepository;
+    private final AnnonceVueRepository annonceVueRepository;
+    private final UtilisateurRepository utilisateurRepository;
 
-    // --- CÔTÉ MOBILE (Étudiant) ---
-    public List<AnnonceResponseDTO> listerPourEtudiant(String classeId, Integer idEtablissement) {
-        return annoncesRepository.findAnnoncesPourEtudiant(classeId, idEtablissement)
-                .stream().map(this::toResponseDTO).toList();
-    }
+    /**
+     * Récupère les annonces pour un utilisateur et marque le statut IsRead
+     */
+    public List<AnnonceDTO> getAnnoncesForUser(Integer idUser) {
+        Utilisateur user = utilisateurRepository.findById(idUser)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-    // --- CÔTÉ DESKTOP (Filtrage selon le rôle) ---
-    public List<AnnonceResponseDTO> listerPourDesktop(Integer userId, String role, Integer idEtablissement) {
-        List<Annonces> resultats;
-
-        if ("ADMIN".equalsIgnoreCase(role)) {
-            // L'admin voit ABSOLUMENT TOUT l'historique de l'établissement
-            resultats = annoncesRepository.findByEtablissement_IdEtablissementOrderByDatePublicationDesc(idEtablissement);
+        // 1. Récupération selon le rôle (Prof, Elève, Admin)
+        List<Annonces> annonces;
+        if ("ADMIN".equals(user.getRole())) {
+            annonces = annoncesRepository.findByEtablissement_IdEtablissementOrderByDatePublicationDesc(
+                    user.getEtablissement().getIdEtablissement());
         } else {
-            // Le Prof voit : "TOUS" + "PROF" + Celles qu'il a lui-même créées
-            resultats = annoncesRepository.findAnnoncesPourProf(userId, idEtablissement);
+            annonces = annoncesRepository.findByCibleAndEtablissement(
+                    user.getRole(), user.getEtablissement().getIdEtablissement());
         }
 
-        return resultats.stream().map(this::toResponseDTO).toList();
+        // 2. Conversion en DTO avec vérification du statut "Lu"
+        return annonces.stream().map(a -> {
+            AnnonceDTO dto = new AnnonceDTO();
+            dto.setId(a.getIdAnnonce());
+            dto.setTitle(a.getTitre());
+            dto.setContent(a.getContenu());
+            dto.setDate(a.getDatePublication());
+            dto.setTargetAudience(a.getCible());
+            dto.setSender(a.getExpediteur().getNom() + " " + a.getExpediteur().getPrenom());
+
+            // Check si cet utilisateur précis a lu cette annonce
+            dto.setRead(annonceVueRepository.existsByAnnonceAndUtilisateur(a, user));
+
+            return dto;
+        }).collect(Collectors.toList());
     }
 
-    public AnnonceResponseDTO findById(Integer id) {
-        Annonces annonce = annoncesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Annonce non trouvée avec l'ID : " + id));
-        return toResponseDTO(annonce);
-    }
+    /**
+     * Marque une annonce comme lue pour un utilisateur
+     */
+    @Transactional
+    public void markAsRead(Integer idAnnonce, Integer idUser) {
+        Annonces annonce = annoncesRepository.findById(idAnnonce).orElseThrow();
+        Utilisateur user = utilisateurRepository.findById(idUser).orElseThrow();
 
-    public AnnonceResponseDTO creerAnnonce(AnnonceRequestDTO dto) {
-        Annonces annonce = new Annonces();
-        annonce.setTitre(dto.titre());
-        annonce.setContenu(dto.contenu());
-        annonce.setDatePublication(LocalDateTime.now());
-        annonce.setDateExpiration(dto.dateExpiration());
-        annonce.setPriorite(dto.priorite());
-        annonce.setCible(dto.cible());
-
-        // Liaison obligatoire à l'établissement
-        annonce.setEtablissement(etablissementRepository.findById(dto.idEtablissement())
-                .orElseThrow(() -> new RuntimeException("Établissement introuvable")));
-
-        if ("ADMIN".equalsIgnoreCase(dto.typeAuteur())) {
-            annonce.setAdmin(adminRepository.findById(dto.idAuteur()).orElse(null));
-        } else {
-            annonce.setProf(profRepository.findById(dto.idAuteur()).orElse(null));
+        // On vérifie si elle n'est pas déjà marquée comme lue pour éviter les doublons
+        if (!annonceVueRepository.existsByAnnonceAndUtilisateur(annonce, user)) {
+            AnnonceVue vue = new AnnonceVue();
+            vue.setAnnonce(annonce);
+            vue.setUtilisateur(user);
+            vue.setDateLecture(LocalDateTime.now());
+            annonceVueRepository.save(vue);
         }
-
-        return toResponseDTO(annoncesRepository.save(annonce));
     }
 
-    public void supprimer(Integer id) {
-        annoncesRepository.deleteById(id);
-    }
+    /**
+     * Création d'une nouvelle annonce (Admin ou Prof)
+     */
+    @Transactional
+    public Annonces createAnnonce(AnnonceDTO dto, Integer idExpediteur) {
+        Utilisateur exp = utilisateurRepository.findById(idExpediteur).orElseThrow();
+        System.out.println("LAAAAAAAAAAAAAAAAAA: " + exp.getPrenom());
+        Annonces a = new Annonces();
+        a.setTitre(dto.getTitle());
+        a.setContenu(dto.getContent());
+        a.setCible(dto.getTargetAudience());
+        a.setExpediteur(exp);
+        a.setEtablissement(exp.getEtablissement());
+        a.setDatePublication(LocalDateTime.now());
 
-    private AnnonceResponseDTO toResponseDTO(Annonces annonce) {
-        String sender = "Administration";
-        if (annonce.getProf() != null) {
-            sender = "M./Mme " + annonce.getProf().getNom();
-        } else if (annonce.getAdmin() != null) {
-            sender = "Admin: " + annonce.getAdmin().getNom();
-        }
-
-        String audience = switch (annonce.getCible()) {
-            case "TOUS" -> "Tout le monde";
-            case "PROF" -> "Professeurs";
-            case "ETUDIANT" -> "Élèves";
-            default -> "Classe : " + annonce.getCible();
-        };
-
-        return new AnnonceResponseDTO(
-                annonce.getIdAnnonce(),
-                annonce.getTitre(),
-                annonce.getContenu(),
-                sender,
-                annonce.getDatePublication(),
-                audience,
-                annonce.getPriorite(),
-                false
-        );
+        return annoncesRepository.save(a);
     }
 }
