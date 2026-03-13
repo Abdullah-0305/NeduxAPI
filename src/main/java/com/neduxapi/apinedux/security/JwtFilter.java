@@ -29,11 +29,6 @@ public class JwtFilter extends OncePerRequestFilter {
         final String jwt;
         final String username;
 
-        if (request.getRequestURI().startsWith("/uploads")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
         // 1. On vérifie si le header contient un Bearer Token
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);

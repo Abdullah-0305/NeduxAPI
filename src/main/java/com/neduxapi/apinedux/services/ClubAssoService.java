@@ -46,7 +46,7 @@ public class ClubAssoService {
 
     private ClubResponseDTO mapToDTO(ClubAsso club) {
         // 1. On définit la base de l'URL de ton serveur
-        String baseUrl = "http://localhost:8080/uploads/";
+        String baseUrl = "http://localhost:8080/imgClubs/";
 
         // 2. On gère l'image : si le champ est vide en base, on met une image par défaut
         String fileName = (club.getImagePath() != null && !club.getImagePath().isEmpty())

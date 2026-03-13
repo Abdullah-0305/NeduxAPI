@@ -10,9 +10,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // On utilise "file:uploads/" car ton dossier s'appelle "uploads" sur ton disque
-        registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:uploads/")
+        registry.addResourceHandler("/imgClubs/**")
+                .addResourceLocations("file:imgClubs/")
+                .setCachePeriod(0);
+
+        registry.addResourceHandler("/justificatifs/**")
+                .addResourceLocations("file:justificatifs/")
                 .setCachePeriod(0);
     }
 }
