@@ -6,11 +6,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ClasseRepository extends JpaRepository<Classe, Integer> {
     boolean existsByNomClasseAndAnnee(String nom, Annee annee);
 
     // Pour retrouver la classe quand le C# envoie son nom
-    java.util.Optional<Classe> findByNomClasse(String nomClasse);
+    Optional<Classe> findByNomClasse(String nomClasse);
+
+    List<Classe> findByEtablissement_IdEtablissement(Integer idEtablissement);
+
+    Optional<Classe> findByNomClasseAndEtablissement_IdEtablissement(String nom, Integer idEtab);
+
+    boolean existsByNomClasseAndAnneeAndEtablissement_IdEtablissement(String nom, Annee annee, Integer idEtab);
 }

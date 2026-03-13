@@ -28,15 +28,19 @@ public class ClasseController {
 
     // --- ENDPOINTS CLASSIQUES ---
 
-    @GetMapping("/classes")
-    public List<Classe> getAll() { return classeService.findAll(); }
+    @Operation(summary = "Récupérer les classes d'un établissement")
+    @GetMapping("/classes/etablissement/{idEtab}")
+    public List<Classe> getByEtab(@PathVariable Integer idEtab) {
+        return classeService.findAllByEtab(idEtab);
+    }
 
-    @PostMapping("/classes/{idEtablissement}")
-    public ResponseEntity<Classe> create(@PathVariable Integer idEtablissement, @RequestBody Classe classe) {
+    @Operation(summary = "Créer une classe liée à un établissement")
+    @PostMapping("/classes/{idEtab}")
+    public ResponseEntity<Classe> create(@PathVariable Integer idEtab, @RequestBody Classe classe) {
         Etablissement etab = new Etablissement();
-        etab.setIdEtablissement(idEtablissement);
+        etab.setIdEtablissement(idEtab);
         classe.setEtablissement(etab);
-        return ResponseEntity.status(201).body(classeService.save(classe));
+        return ResponseEntity.status(201).body(classeService.save(classe, idEtab));
     }
 
     @DeleteMapping("/classes/{id}")
@@ -55,10 +59,10 @@ public class ClasseController {
                 .toList();
     }
 
-    @Operation(summary = "B. Récupérer les noms des ressources d'une classe")
-    @GetMapping("/classes/{className}/ressources")
-    public List<String> getClassResources(@PathVariable String className) {
-        return classeService.getRessourcesByClassName(className);
+    @Operation(summary = "Récupérer les ressources d'une classe au sein d'un établissement")
+    @GetMapping("/classes/{idEtab}/{className}/ressources")
+    public List<String> getClassResources(@PathVariable Integer idEtab, @PathVariable String className) {
+        return classeService.getRessourcesByClassName(className, idEtab);
     }
 
     @Operation(summary = "C. Mettre à jour les ressources d'une classe")

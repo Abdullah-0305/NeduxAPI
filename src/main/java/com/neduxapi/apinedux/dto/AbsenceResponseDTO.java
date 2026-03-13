@@ -15,4 +15,5 @@ public class AbsenceResponseDTO {
     private String dateDebut;       // Map vers "dateDebut"
     private String dateFin;         // Map vers "dateFin"
     private String statut;          // Map vers "statut" (Justifiée, Non justifiée, etc.)
+    private String motif;
 }

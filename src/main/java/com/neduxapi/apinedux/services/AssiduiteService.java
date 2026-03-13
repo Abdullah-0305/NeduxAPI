@@ -96,6 +96,7 @@ public class AssiduiteService {
         dto.setDateFin(a.getDateFin() != null ? a.getDateFin().format(formatter) : "");
 
         dto.setStatut(a.getStatut());
+        dto.setMotif(a.getMotif());
         return dto;
     }
 }

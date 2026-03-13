@@ -23,15 +23,19 @@ public class ClasseService {
 
     public List<Classe> findAll() { return classeRepository.findAll(); }
 
+    public List<Classe> findAllByEtab(Integer idEtab) {
+        return classeRepository.findByEtablissement_IdEtablissement(idEtab);
+    }
+
     public Classe findById(Integer id) { return classeRepository.findById(id).orElse(null); }
 
-    public Classe save(Classe classe) {
+    public Classe save(Classe classe, Integer idEtab) {
         Annee anneeActive = anneeRepository.findByEstActiveTrue()
                 .orElseThrow(() -> new RuntimeException("Aucune année scolaire active !"));
 
-        // On ne vérifie l'existence que pour une nouvelle classe (ID nul)
-        if (classe.getIdClasse() == null && classeRepository.existsByNomClasseAndAnnee(classe.getNomClasse(), anneeActive)) {
-            throw new RuntimeException("La classe '" + classe.getNomClasse() + "' existe déjà.");
+        if (classe.getIdClasse() == null &&
+                classeRepository.existsByNomClasseAndAnneeAndEtablissement_IdEtablissement(classe.getNomClasse(), anneeActive, idEtab)) {
+            throw new RuntimeException("La classe '" + classe.getNomClasse() + "' existe déjà dans cet établissement.");
         }
 
         classe.setAnnee(anneeActive);
@@ -42,13 +46,11 @@ public class ClasseService {
 
     // --- LOGIQUE DES RESSOURCES PAR CLASSE ---
 
-    public List<String> getRessourcesByClassName(String nomClasse) {
-        Classe classe = classeRepository.findByNomClasse(nomClasse)
-                .orElseThrow(() -> new RuntimeException("Classe introuvable : " + nomClasse));
+    public List<String> getRessourcesByClassName(String nomClasse, Integer idEtab) {
+        Classe classe = classeRepository.findByNomClasseAndEtablissement_IdEtablissement(nomClasse, idEtab)
+                .orElseThrow(() -> new RuntimeException("Classe introuvable dans votre établissement"));
 
-        return classe.getRessources().stream()
-                .map(res -> res.getTitre())
-                .toList();
+        return classe.getRessources().stream().map(r -> r.getTitre()).toList();
     }
 
     @org.springframework.transaction.annotation.Transactional
