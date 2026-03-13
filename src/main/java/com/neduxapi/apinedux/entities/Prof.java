@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
+import org.hibernate.engine.internal.Cascade;
+
 import java.util.List;
 
 @Entity
@@ -25,7 +27,7 @@ public class Prof extends Utilisateur {
     )
     private List<Ressources> ressources;
 
-    @OneToMany(mappedBy = "prof")
+    @OneToMany(mappedBy = "prof", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Cours> coursDonnes;
 }

@@ -22,11 +22,11 @@ public class Etudiant extends Utilisateur {
     @JoinColumn(name = "id_classe")
     private Classe classe; // Lien vers la structure qu'on a créé
 
-    @OneToMany(mappedBy = "etudiant")
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Assiduite> absences; // Pour le module assiduité
 
-    @OneToMany(mappedBy = "etudiant")
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Evalue> notes; // Pour le module résultats
 }
