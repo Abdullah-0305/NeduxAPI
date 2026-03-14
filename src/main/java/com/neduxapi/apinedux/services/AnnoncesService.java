@@ -30,17 +30,33 @@ public class AnnoncesService {
         Utilisateur user = utilisateurRepository.findById(idUser)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
 
-        // 1. Récupération selon le rôle (Prof, Elève, Admin)
+        Integer idEtab = user.getEtablissement().getIdEtablissement();
+        String role = user.getRole(); // Récupère "ADMIN", "PROFESSEUR" ou "ELEVE"
+
         List<Annonces> annonces;
-        if ("ADMIN".equals(user.getRole())) {
-            annonces = annoncesRepository.findByEtablissement_IdEtablissementOrderByDatePublicationDesc(
-                    user.getEtablissement().getIdEtablissement());
+
+        if ("ADMIN".equals(role)) {
+            // L'admin voit tout
+            annonces = annoncesRepository.findByEtablissement_IdEtablissementOrderByDatePublicationDesc(idEtab);
         } else {
-            annonces = annoncesRepository.findByCibleAndEtablissement(
-                    user.getRole(), user.getEtablissement().getIdEtablissement());
+            // Préparation des cibles selon le rôle
+            List<String> ciblesPossibles = new java.util.ArrayList<>();
+            ciblesPossibles.add("Tout le monde");
+
+            if ("PROFESSEUR".equals(role)) {
+                ciblesPossibles.add("Professeurs");
+            } else if ("ELEVE".equals(role)) {
+                ciblesPossibles.add("Élèves");
+            }
+
+            // Requête avec la liste des cibles (ex: ["TOUT_LE_MONDE", "Professeurs"])
+            annonces = annoncesRepository.findByEtablissement_IdEtablissementAndCibleInOrderByDatePublicationDesc(
+                    idEtab,
+                    ciblesPossibles
+            );
         }
 
-        // 2. Conversion en DTO avec vérification du statut "Lu"
+        // Mapping DTO (le reste de ton code ne change pas)
         return annonces.stream().map(a -> {
             AnnonceDTO dto = new AnnonceDTO();
             dto.setId(a.getIdAnnonce());
@@ -49,10 +65,7 @@ public class AnnoncesService {
             dto.setDate(a.getDatePublication());
             dto.setTargetAudience(a.getCible());
             dto.setSender(a.getExpediteur().getNom() + " " + a.getExpediteur().getPrenom());
-
-            // Check si cet utilisateur précis a lu cette annonce
             dto.setRead(annonceVueRepository.existsByAnnonceAndUtilisateur(a, user));
-
             return dto;
         }).collect(Collectors.toList());
     }

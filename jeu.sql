@@ -114,7 +114,7 @@ SELECT
     CONCAT('Annonce Officielle #', id),
     'Ceci est un test de contenu long pour l''application Nedux. Ce message permet de valider le rendu visuel et le défilement dans l''interface WPF.',
     DATE_SUB(NOW(), INTERVAL (id) HOUR),
-    'TOUT_LE_MONDE', 1, 1
+    'Tout le monde', 1, 1
 FROM (SELECT @row3 := @row3 + 1 AS id FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) t2, (SELECT @row3 := 0) r) result;
 
 -- 8. ASSIDUITÉ (1500 lignes - Statuts synchronisés C#)

@@ -22,4 +22,9 @@ public interface AnnoncesRepository extends JpaRepository<Annonces, Integer> {
 
     // Pour l'admin : voir absolument tout ce qui a été envoyé dans son établissement
     List<Annonces> findByEtablissement_IdEtablissementOrderByDatePublicationDesc(Integer idEtab);
+
+    List<Annonces> findByEtablissement_IdEtablissementAndCibleInOrderByDatePublicationDesc(
+            Integer idEtab,
+            List<String> cibles
+    );
 }
