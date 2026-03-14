@@ -62,6 +62,19 @@ public class EDTController {
                 .stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
+    @GetMapping("/prof/{idProf}/monthly")
+    public List<LessonResponseDTO> getMonthlyByProf(
+            @PathVariable Integer idProf,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        LocalDate start = date.withDayOfMonth(1);
+        LocalDate end = date.withDayOfMonth(date.lengthOfMonth());
+
+        return coursRepository.findByProf_IdUtilisateurAndJourSemaineBetweenOrderByJourSemaineAscHeureDebutAsc(
+                        idProf, start, end)
+                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    }
+
     // --- 3. VUE PAR SALLE ---
 
     @GetMapping("/salle/{idSalle}/weekly")
