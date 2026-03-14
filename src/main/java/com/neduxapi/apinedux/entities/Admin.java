@@ -15,8 +15,4 @@ import java.util.List;
 public class Admin extends Utilisateur {
 
     private String poste; // ex: "Secrétaire de filière"
-
-    @OneToMany(mappedBy = "admin")
-    @JsonIgnore
-    private List<SOccupe> responsabilites;
 }

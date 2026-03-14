@@ -97,7 +97,7 @@ public class AssiduiteService {
 
         dto.setStatut(a.getStatut());
         dto.setMotif(a.getMotif());
-        dto.setUrlJustificatif(a.getJustificatif().getUrlDocument());
+        dto.setUrlJustificatif(a.getJustificatif() != null ? a.getJustificatif().getUrlDocument() : null);
         return dto;
     }
 }

@@ -1,12 +1,11 @@
 -- ==========================================================
--- SCRIPT DE PEUPLEMENT COMPLET - PROJET NEDUX
--- Mot de passe pour tous les comptes : password123
+-- SCRIPT DE PEUPLEMENT FINAL - PROJET NEDUX
+-- Mot de passe : password123 | Statuts absences : C# Sync
 -- ==========================================================
 
 SET FOREIGN_KEY_CHECKS = 0;
 
--- 1. VIDAGE DES TABLES (Ordre hiérarchique)
-TRUNCATE TABLE nedux.s_occupe;
+-- 1. VIDAGE DES TABLES
 TRUNCATE TABLE nedux.compose;
 TRUNCATE TABLE nedux.club_asso;
 TRUNCATE TABLE nedux.annonces;
@@ -25,84 +24,112 @@ TRUNCATE TABLE nedux.annees;
 TRUNCATE TABLE nedux.etablissement;
 TRUNCATE TABLE nedux.justificatif;
 
--- 2. STRUCTURE DE BASE (Indispensable pour les clés étrangères)
-INSERT INTO nedux.annees (id_annee, libelle_annee, est_active) VALUES
-(1, '2024-2025', 0), 
-(2, '2025-2026', 1),
-(3, '2026-2027', 0);
+-- 2. STRUCTURE DE BASE
+INSERT INTO nedux.annees (id_annee, libelle_annee, est_active) VALUES (1, '2025-2026', 1);
+INSERT INTO nedux.etablissement (id_etablissement, code_etablissement, nom_etablissement, ville) VALUES (1, 'PRS-75', 'Paris Rives de Seine', 'Paris');
 
-INSERT INTO nedux.etablissement (id_etablissement, code_etablissement, nom_etablissement, adresse, ville, telephone) VALUES
-(1, 'PRS-75', 'Paris Rives de Seine', '12 Rue des Écoles', 'Paris', '0140203040'),
-(2, 'LYO-69', 'Collège Bellecour', '5 Place Bellecour', 'Lyon', '0472102030'),
-(9, 'REN-35', 'Campus Cyber-Sécurité', '5 Rue de la Soif', 'Rennes', '0299102030');
-
-INSERT INTO nedux.salle (id_salle, numero_salle, type_salle, capacite) VALUES
-(101, 'Salle 101', 'TP Informatique', 25),
-(201, 'Amphi A', 'Amphithéâtre', 150),
-(401, 'Labo Réseau', 'TP Réseau', 20);
-
-INSERT INTO nedux.ressources (id_ressources, titre, description, coefficient, id_etablissement) VALUES
-(1, 'Programmation Java Avancée', 'Étude de Spring Boot et JPA', 4.0, 1),
-(2, 'Administration Réseaux', 'Configuration Switchs CISCO', 3.0, 1),
-(3, 'Management de Projet', 'Méthodes Agiles SCRUM', 3.0, 2);
+INSERT INTO nedux.salle (numero_salle, type_salle, capacite) VALUES
+                                                                 ('B-101', 'TP Informatique', 24), ('B-102', 'TP Informatique', 24), ('B-201', 'Salle de cours', 35),
+                                                                 ('A-001', 'Amphi A', 150), ('C-105', 'Labo Réseau', 20), ('D-001', 'Conférence', 50);
 
 INSERT INTO nedux.classes (id_classe, nom_classe, niveau, id_etablissement, id_annee) VALUES
-(1, 'BTS SIO 1ère année', 'Bac+1', 1, 2),
-(2, 'Bachelor Cyber-Sécurité', 'Bac+3', 1, 2),
-(3, 'Master 1 MIAGE', 'Bac+4', 2, 2);
+                                                                                          (1, 'BTS SIO 1', 'Bac+1', 1, 1), (2, 'BTS SIO 2', 'Bac+2', 1, 1), (3, 'BUT INFO 1', 'Bac+1', 1, 1), (4, 'MASTER', 'Bac+5', 1, 1);
 
--- 3. UTILISATEURS (Avec mot de passe haché BCrypt : password123)
--- Hash : $2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS
+INSERT INTO nedux.ressources (id_ressources, titre, coefficient, id_etablissement) VALUES
+                                                                                       (1, 'Maths', 3.0, 1), (2, 'Algo', 4.0, 1), (3, 'Réseaux', 4.0, 1), (4, 'SQL', 3.0, 1), (5, 'Web', 5.0, 1);
+
+-- 3. INSERTIONS DES COMPTES "TESTS" (IDs 1 à 6 bloqués manuellement)
 INSERT INTO nedux.utilisateur (id_utilisateur, nom, prenom, mail, nom_utilisateur, mot_de_passe, id_etablissement, type_utilisateur) VALUES
-(1, 'Tagari', 'Abdullah', 'abdullah@nedux.fr', 'abdullah@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
-(2, 'Arif', 'Imran', 'imran@nedux.fr', 'imran@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
-(3, 'Outrebon', 'Seraphin', 'seraphin@nedux.fr', 'seraphin@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
-(4, 'Jacques', 'Enzo', 'enzo@nedux.fr', 'enzo@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
-(5, 'Dupond', 'Jean', 'j.dupond@paris.fr', 'j.dupond@paris.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Prof'),
-(6, 'Bernard', 'Lucas', 'l.bernard@student.fr', 'l.bernard@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'Etudiant'),
-(7, 'Durand', 'Thomas', 't.durand@student.fr', 't.durand@student.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'Etudiant'),
-(8, 'Martin', 'Sophie', 's.martin@nedux.fr', 's.martin@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 2, 'ADMIN'),
-(9, 'Prof', 'Prof', 'prof@nedux.fr', 'prof@nedux.fr', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'PROF');
+                                                                                                                                         (1, 'Tagari', 'Abdullah', 'abdullah@nedux.fr', 'abdullah', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
+                                                                                                                                         (2, 'Arif', 'Imran', 'imran@nedux.fr', 'imran', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
+                                                                                                                                         (3, 'Outrebon', 'Seraphin', 'seraphin@nedux.fr', 'seraphin', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
+                                                                                                                                         (4, 'Jacques', 'Enzo', 'enzo@nedux.fr', 'enzo', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ADMIN'),
+                                                                                                                                         (5, 'Prof', 'Generique', 'prof@nedux.fr', 'prof', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'PROF'),
+                                                                                                                                         (6, 'Etu', 'Generique', 'etu@nedux.fr', 'etu', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ETUDIANT');
 
--- 4. TABLES FILLES (Héritage JOINED)
-INSERT INTO nedux.admin (id_utilisateur, poste) VALUES (1, 'Super Administrateur'), (5, 'Secrétaire');
-INSERT INTO nedux.enseignants (id_utilisateur, specialite) VALUES (2, 'Développement & Réseaux');
-INSERT INTO nedux.etudiants (id_utilisateur, numero_etudiant, id_classe) VALUES (3, 'ETU2025-001', 1), (4, 'ETU2025-002', 3);
+INSERT INTO nedux.admin (id_utilisateur, poste) VALUES (1, 'Directeur'), (2, 'CTO'), (3, 'Admin SI'), (4, 'Lead Dev');
+INSERT INTO nedux.enseignants (id_utilisateur, specialite) VALUES (5, 'Tronc Commun');
+INSERT INTO nedux.etudiants (id_utilisateur, numero_etudiant, id_classe) VALUES (6, '2026-GEN', 1);
 
--- 5. COURS ET EMPLOI DU TEMPS
-INSERT INTO nedux.cours (id_cours, jour_semaine, heure_debut, heure_fin, id_salle, id_ressources, id_prof, id_classe) VALUES
-(1, '2026-02-23', '08:30:00', '10:30:00', 101, 1, 2, 1),
-(2, '2026-02-23', '10:45:00', '12:45:00', 401, 2, 2, 1),
-(3, '2026-02-24', '14:00:00', '17:00:00', 201, 3, 2, 3),
-(4, '2026-02-15', '08:30:00', '10:30:00', 101, 1, 2, 1);
+-- 4. GÉNÉRATION AUTOMATIQUE (Professeurs & Étudiants - IDs > 6)
+-- 50 Professeurs
+INSERT INTO nedux.utilisateur (nom, prenom, mail, nom_utilisateur, mot_de_passe, id_etablissement, type_utilisateur)
+SELECT CONCAT('PROF_', id), CONCAT('Nom_', id), CONCAT('p', id, '@nedux.fr'), CONCAT('prof', id), '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'PROF'
+FROM (SELECT @row := @row + 1 AS id FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) t2, (SELECT @row := 10) r) result;
 
--- 6. NOTES ET ÉVALUATIONS
-INSERT INTO nedux.notes (id_note, type_evaluation, nom_devoir, note_max, appreciation, date_saisie, coefficient) VALUES
-(1, 'DS', 'Examen Java - Héritage', 20.0, 'Bon niveau général', '2026-01-10', 2.0);
+INSERT INTO nedux.enseignants (id_utilisateur, specialite)
+SELECT id_utilisateur, 'Informatique' FROM nedux.utilisateur WHERE type_utilisateur = 'PROF' AND id_utilisateur > 5;
 
-INSERT INTO nedux.evaluations (note, coefficient, date_evaluation, semestre, id_ressources, id_etudiant) VALUES
-(14.5, 2.0, '2026-01-15', 1, 1, 3),
-(12.0, 1.0, '2026-01-20', 1, 2, 3);
+-- 200 Étudiants
+INSERT INTO nedux.utilisateur (nom, prenom, mail, nom_utilisateur, mot_de_passe, id_etablissement, type_utilisateur)
+SELECT CONCAT('ETU_', id), CONCAT('Nom_', id), CONCAT('e', id, '@nedux.fr'), CONCAT('etu', id), '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ETUDIANT'
+FROM (SELECT @row2 := @row2 + 1 AS id FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t2, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) t3, (SELECT @row2 := 100) r) result;
 
--- 7. VIE SCOLAIRE ET ASSIDUITÉ
-INSERT INTO nedux.justificatif (id_justificatif, description, statut, date_depot, date_validation, url_document, id_admin, id_etudiant) VALUES
-(1, 'Certificat médical Grippe', 'VALIDE', '2026-02-18', '2026-02-19', 'http://storage.nedux.fr/doc1.pdf', 1, 3);
+INSERT INTO nedux.etudiants (id_utilisateur, numero_etudiant, id_classe)
+SELECT id_utilisateur, CONCAT('STU-', id_utilisateur), (id_utilisateur % 4) + 1 FROM nedux.utilisateur WHERE type_utilisateur = 'ETUDIANT' AND id_utilisateur > 6;
 
-INSERT INTO nedux.assiduite (date_absence, heure_cours, status, justifie, motif, id_etudiant, id_cours, id_justificatif) VALUES
-('2026-02-15', '08:30:00', 'ABSENT', 0, 'Pas de motif', 3, 4, NULL),
-('2026-02-18', '14:00:00', 'ABSENT', 1, 'Maladie', 3, 3, 1);
+-- 5. COURS (800 créneaux - Emploi du temps complet sur 2 mois)
+INSERT INTO nedux.cours (jour_semaine, heure_debut, heure_fin, id_salle, id_ressources, id_prof, id_classe)
+SELECT
+    DATE_ADD('2026-03-01', INTERVAL (FLOOR(RAND() * 60)) DAY),
+    CONCAT(LPAD(FLOOR(8 + (RAND() * 8)), 2, '0'), ':00:00'),
+    CONCAT(LPAD(FLOOR(10 + (RAND() * 8)), 2, '0'), ':00:00'),
+    (FLOOR(1 + (RAND() * 5))), (FLOOR(1 + (RAND() * 5))), 5, (FLOOR(1 + (RAND() * 4)))
+FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t2, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t3, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 8) t4;
 
--- 8. CLUBS ET AUDIT
-INSERT INTO nedux.club_asso (id_club, nom_club, description, theme, date_creation, actif, id_admin, id_etablissement) VALUES
-(1, 'Nedux E-Sport', 'Club Gaming', 'Gaming', '2025-09-10', 1, 1, 1);
+-- 6. CLUBS ET ASSOCIATIONS (15 clubs)
+INSERT INTO nedux.club_asso (nom_club, description, responsable, image_path, est_public, id_etablissement) VALUES
+                                                                                                               ('BDE Nedux', 'Bureau des étudiants pour l''organisation d''événements.', 'Abdullah Tagari', 'imgClubs/bde.png', 1, 1),
+                                                                                                               ('Nedux Gaming', 'Club E-Sport et jeux de société.', 'Imran Arif', 'imgClubs/gaming.png', 1, 1),
+                                                                                                               ('Cyber Security Club', 'Ateliers de hacking éthique et CTF.', 'Enzo Jacques', 'imgClubs/cyber.png', 1, 1),
+                                                                                                               ('Eco Nedux', 'Association pour le développement durable.', 'Sophie Martin', 'imgClubs/eco.png', 1, 1),
+                                                                                                               ('Nedux Sport', 'Club omnisport (Foot, Basket, Running).', 'Seraphin Outrebon', 'imgClubs/sport.png', 1, 1),
+                                                                                                               ('Robotique Club', 'Conception et programmation de robots.', 'Jean Dupond', 'imgClubs/robot.png', 1, 1),
+                                                                                                               ('Photo & Vidéo', 'Couverture média des événements.', 'Thomas Durand', 'imgClubs/photo.png', 0, 1),
+                                                                                                               ('Club Échecs', 'Tournois hebdomadaires.', 'Lucas Bernard', 'imgClubs/chess.png', 1, 1),
+                                                                                                               ('Journal de l''École', 'Rédaction de la gazette mensuelle.', 'Admin Nedux', 'imgClubs/news.png', 1, 1),
+                                                                                                               ('Musique Nedux', 'Répétitions et concerts.', 'Enzo Jacques', 'imgClubs/music.png', 0, 1),
+                                                                                                               ('Club Cuisine', 'Ateliers gastronomiques.', 'Mme Cuisine', 'imgClubs/cook.png', 1, 1),
+                                                                                                               ('Nedux Dev', 'Hackathons et projets open-source.', 'Abdullah Tagari', 'imgClubs/dev.png', 1, 1),
+                                                                                                               ('Astro Nedux', 'Observation du ciel et sorties.', 'Imran Arif', 'imgClubs/astro.png', 1, 1),
+                                                                                                               ('Jeu de Rôle', 'Sessions hebdomadaires.', 'MJ Nedux', 'imgClubs/rpg.png', 1, 1),
+                                                                                                               ('BDS', 'Bureau des sports.', 'Coach Sport', 'imgClubs/bds.png', 1, 1);
 
-INSERT INTO nedux.compose (id_club, id_etudiant, role, date_adhesion, statut) VALUES
-(1, 3, 'Président', '2025-09-15', 'VALIDE');
+-- Inscriptions automatiques (Chaque club reçoit 20 membres aléatoires)
+INSERT INTO nedux.compose (id_club, id_etudiant, role, date_adhesion, statut)
+SELECT
+    c.id_club,
+    e.id_utilisateur,
+    'Membre',
+    '2025-09-01',
+    'VALIDE'
+FROM nedux.club_asso c
+         CROSS JOIN (SELECT id_utilisateur FROM nedux.etudiants ORDER BY RAND() LIMIT 300) e
+WHERE RAND() < 0.1 -- Distribution semi-aléatoire
+    LIMIT 200;
 
-INSERT INTO nedux.annonces (titre, contenu, date_publication, date_expiration, priorite, cible, id_admin, id_etablissement) VALUES
-('Bienvenue', 'Ouverture du portail NEDUX', NOW(), '2026-12-31 23:59:59', 'Normale', 'TOUS', 1, 1);
+-- 7. ANNONCES (50 messages - Fil d'actualité)
+INSERT INTO nedux.annonces (titre, contenu, date_publication, cible, id_expediteur, id_etablissement)
+SELECT
+    CONCAT('Annonce Officielle #', id),
+    'Ceci est un test de contenu long pour l''application Nedux. Ce message permet de valider le rendu visuel et le défilement dans l''interface WPF.',
+    DATE_SUB(NOW(), INTERVAL (id) HOUR),
+    'TOUT_LE_MONDE', 1, 1
+FROM (SELECT @row3 := @row3 + 1 AS id FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9 UNION SELECT 10) t2, (SELECT @row3 := 0) r) result;
 
-INSERT INTO nedux.s_occupe (id_admin, id_etablissement, type_action, date_action, description) VALUES
-(1, 1, 'INITIALISATION', NOW(), 'Importation massive des données de test');
+-- 8. ASSIDUITÉ (1500 lignes - Statuts synchronisés C#)
+INSERT INTO nedux.assiduite (date_debut, date_fin, statut, motif, id_etudiant, id_cours)
+SELECT
+    NOW(),
+    NOW(),
+    CASE
+        WHEN RAND() < 0.6 THEN 'Justifiée'
+        WHEN RAND() < 0.8 THEN 'En attente'
+        ELSE 'Non justifiée'
+        END,
+    'Contrôle automatique de présence',
+    (SELECT id_utilisateur FROM nedux.etudiants ORDER BY RAND() LIMIT 1),
+    (SELECT id_cours FROM nedux.cours ORDER BY RAND() LIMIT 1)
+FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t2, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t3, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 30) t4;
 
 SET FOREIGN_KEY_CHECKS = 1;
