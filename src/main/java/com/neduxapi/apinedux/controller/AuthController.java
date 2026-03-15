@@ -42,7 +42,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         try {
-            // 1. Authentification via le service (vérifie le hash du mot de passe)
+            // 1. Authentification via le service
             Utilisateur user = utilisateurService.login(
                     loginRequest.getUsername(),
                     loginRequest.getPassword()
@@ -51,14 +51,23 @@ public class AuthController {
             // 2. Génération du Token JWT
             String token = jwtService.generateToken(user.getNomUtilisateur());
 
-            // 3. Construction de la réponse enrichie pour le Front (C#/Flutter)
+            // 3. Construction de la réponse enrichie
             Map<String, Object> response = new HashMap<>();
             response.put("nom", user.getNom());
             response.put("prenom", user.getPrenom());
             response.put("token", token);
             response.put("id", user.getIdUtilisateur());
             response.put("username", user.getNomUtilisateur());
-            response.put("role", user.getClass().getSimpleName()); // "Etudiant", "Prof" ou "Admin"
+            response.put("role", user.getRole()); // Utilise ta méthode getRole() ou getSimpleName
+
+            // --- AJOUT SPÉCIFIQUE ÉTUDIANT ---
+            if (user instanceof Etudiant etu) {
+                if (etu.getClasse() != null) {
+                    response.put("classeId", etu.getClasse().getIdClasse());
+                    response.put("classeNom", etu.getClasse().getNomClasse());
+                }
+            }
+            // ---------------------------------
 
             if (user.getEtablissement() != null) {
                 response.put("etablissementId", user.getEtablissement().getIdEtablissement());
