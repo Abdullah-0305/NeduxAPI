@@ -75,4 +75,10 @@ public class ClasseController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    @Operation(summary = "Récupérer les classes suivies par un professeur (via ses ressources)")
+    @GetMapping("/classes/prof/{idProf}")
+    public List<Classe> getClassesByProf(@PathVariable Integer idProf) {
+        return classeService.getClassesByProf(idProf);
+    }
 }

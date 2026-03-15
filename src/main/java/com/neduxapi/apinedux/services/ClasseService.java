@@ -67,4 +67,8 @@ public class ClasseService {
         classe.setRessources(nouvellesRessources);
         classeRepository.save(classe);
     }
+
+    public List<Classe> getClassesByProf(Integer idProf) {
+        return classeRepository.findClassesByProfId(idProf);
+    }
 }

@@ -1,6 +1,8 @@
 package com.neduxapi.apinedux.services;
 
+import com.neduxapi.apinedux.dto.ContenuResponseDTO;
 import com.neduxapi.apinedux.dto.ProfResponseDTO;
+import com.neduxapi.apinedux.dto.RessourceResponseDTO;
 import com.neduxapi.apinedux.entities.Prof;
 import com.neduxapi.apinedux.entities.Ressources;
 import com.neduxapi.apinedux.repositories.ProfRepository;
@@ -92,6 +94,25 @@ public class ProfService {
         return profRepository.findByRessources_IdRessources(idRessource)
                 .stream()
                 .map(this::mapToResponseDTO)
+                .toList();
+    }
+
+    public List<RessourceResponseDTO> findRessourcesDetailByProfId(Integer idProf) {
+        Prof prof = profRepository.findById(idProf).orElse(null);
+
+        if (prof == null || prof.getRessources() == null) {
+            return java.util.Collections.emptyList();
+        }
+
+        return prof.getRessources().stream()
+                .map(r -> new RessourceResponseDTO(
+                        r.getIdRessources(),
+                        r.getTitre(),
+                        r.getCoefficient(),
+                        r.getContenus().stream()
+                                .map(c -> new ContenuResponseDTO(c.getIdContenu(),c.getTexte(), c.getTitre(), c.getUrlFichier())) // À adapter selon ton ContenuResponseDTO
+                                .toList()
+                ))
                 .toList();
     }
 

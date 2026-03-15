@@ -2,8 +2,10 @@ package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.dto.ProfDTO;
 import com.neduxapi.apinedux.dto.ProfResponseDTO;
+import com.neduxapi.apinedux.dto.RessourceResponseDTO;
 import com.neduxapi.apinedux.entities.Etablissement;
 import com.neduxapi.apinedux.entities.Prof;
+import com.neduxapi.apinedux.entities.Ressources;
 import com.neduxapi.apinedux.services.ProfService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -119,5 +121,15 @@ public class ProfController {
     @GetMapping("/ressource/{idRessource}")
     public List<ProfResponseDTO> getByRessource(@PathVariable Integer idRessource) {
         return profService.findByRessource(idRessource);
+    }
+
+    @Operation(summary = "Récupérer la liste détaillée des ressources d'un professeur")
+    @GetMapping("/{id}/ressources-detail")
+    public ResponseEntity<List<RessourceResponseDTO>> getRessourcesDetails(@PathVariable Integer id) {
+        List<RessourceResponseDTO> ressources = profService.findRessourcesDetailByProfId(id);
+        if (ressources.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(ressources);
     }
 }

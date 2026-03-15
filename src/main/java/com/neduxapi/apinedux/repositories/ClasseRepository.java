@@ -3,6 +3,8 @@ package com.neduxapi.apinedux.repositories;
 import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Classe;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,4 +22,10 @@ public interface ClasseRepository extends JpaRepository<Classe, Integer> {
     Optional<Classe> findByNomClasseAndEtablissement_IdEtablissement(String nom, Integer idEtab);
 
     boolean existsByNomClasseAndAnneeAndEtablissement_IdEtablissement(String nom, Annee annee, Integer idEtab);
+
+    @Query("SELECT DISTINCT c FROM Classe c " +
+            "JOIN c.ressources r " +
+            "JOIN Prof p ON r MEMBER OF p.ressources " +
+            "WHERE p.idUtilisateur = :idProf")
+    List<Classe> findClassesByProfId(@Param("idProf") Integer idProf);
 }
