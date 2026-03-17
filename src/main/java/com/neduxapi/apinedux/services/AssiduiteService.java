@@ -85,6 +85,13 @@ public class AssiduiteService {
         return mapToDTO(saved);
     }
 
+    public List<AbsenceResponseDTO> listerAbsencesParEtudiantDTO(Integer idEtudiant) {
+        return assiduiteRepository.findByEtudiant_IdUtilisateurOrderByDateDebutDesc(idEtudiant)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
     // Le mapper qui transforme l'entité complexe en objet plat pour le C#
     public AbsenceResponseDTO mapToDTO(Assiduite a) {
         AbsenceResponseDTO dto = new AbsenceResponseDTO();

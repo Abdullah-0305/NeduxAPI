@@ -85,4 +85,10 @@ public class AssiduiteController {
             return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
     }
+
+    @Operation(summary = "Lister les absences d'un étudiant spécifique (Vue Étudiant WPF)")
+    @GetMapping("/etudiant/{idEtudiant}")
+    public List<AbsenceResponseDTO> getByEtudiant(@PathVariable Integer idEtudiant) {
+        return assiduiteService.listerAbsencesParEtudiantDTO(idEtudiant);
+    }
 }
