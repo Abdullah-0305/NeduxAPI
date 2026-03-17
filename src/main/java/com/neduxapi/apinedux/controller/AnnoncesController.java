@@ -44,6 +44,19 @@ public class AnnoncesController {
     }
 
     @Operation(
+            summary = "Marquer une annonce comme lue",
+            description = "Crée une entrée dans la table des lectures pour que l'annonce n'apparaisse plus comme 'nouvelle' (bordure bleue dans WPF)."
+    )
+    @ApiResponse(responseCode = "200", description = "Statut mis à jour avec succès")
+    @DeleteMapping("/{idAnnonce}/unread/{idUser}")
+    public ResponseEntity<Void> unmarkAsRead(
+            @PathVariable Integer idAnnonce,
+            @PathVariable Integer idUser) {
+        annonceService.unmarkAsRead(idAnnonce, idUser);
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(
             summary = "Publier une nouvelle annonce (Admin/Prof uniquement)",
             description = "Permet de diffuser un message. Le champ 'targetAudience' doit être : 'Tout le monde', 'Professeurs' ou 'Élèves'."
     )

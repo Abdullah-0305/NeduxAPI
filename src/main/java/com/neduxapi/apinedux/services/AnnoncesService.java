@@ -89,6 +89,22 @@ public class AnnoncesService {
     }
 
     /**
+     * Marque une annonce comme non lue pour un utilisateur
+     */
+    @Transactional
+    public void unmarkAsRead(Integer idAnnonce, Integer idUser) {
+        Annonces annonce = annoncesRepository.findById(idAnnonce)
+                .orElseThrow(() -> new RuntimeException("Annonce non trouvée"));
+        Utilisateur user = utilisateurRepository.findById(idUser)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+
+        // Si l'entrée existe, on la supprime pour que l'annonce redevienne "Non lue"
+        if (annonceVueRepository.existsByAnnonceAndUtilisateur(annonce, user)) {
+            annonceVueRepository.deleteByAnnonceAndUtilisateur(annonce, user);
+        }
+    }
+
+    /**
      * Création d'une nouvelle annonce (Admin ou Prof)
      */
     @Transactional
