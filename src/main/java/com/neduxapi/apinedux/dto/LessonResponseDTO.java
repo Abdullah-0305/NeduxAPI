@@ -21,4 +21,6 @@ public class LessonResponseDTO {
     private String endTime;
 
     private List<Integer> idClasses;
+
+    private String urlFichier;
 }

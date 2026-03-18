@@ -7,58 +7,32 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/justificatifs") // Pluriel standard
+@RequestMapping("/api/justificatifs")
 @CrossOrigin("*")
-@Tag(name = "Justificatif", description = "Gestion des documents justificatifs d'absence")
-@SecurityRequirement(name = "bearerAuth")
 public class JustificatifController {
 
     @Autowired
     private JustificatifService justificatifService;
 
-    @Operation(summary = "Récupérer tous les justificatifs")
-    @GetMapping
-    public List<Justificatif> getAll() {
-        return justificatifService.findAll();
-    }
-
-    @Operation(summary = "Récupérer un justificatif par son ID")
-    @GetMapping("/{id}")
-    public ResponseEntity<Justificatif> getById(@PathVariable Integer id) {
-        Justificatif justificatif = justificatifService.findById(id);
-        return justificatif != null ? ResponseEntity.ok(justificatif) : ResponseEntity.notFound().build();
-    }
-
-    @Operation(summary = "Déposer un nouveau justificatif")
-    @ApiResponse(responseCode = "201", description = "Justificatif créé avec succès")
-    @PostMapping
-    public ResponseEntity<Justificatif> create(@RequestBody Justificatif justificatif) {
-        return ResponseEntity.status(201).body(justificatifService.save(justificatif));
-    }
-
-    @Operation(summary = "Mettre à jour un justificatif (ex: changer le statut)")
-    @PutMapping("/{id}")
-    public ResponseEntity<Justificatif> update(@PathVariable Integer id, @RequestBody Justificatif justificatif) {
-        if (justificatifService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
+    @Operation(summary = "Déposer un justificatif pour une absence spécifique")
+    @PostMapping(value = "/deposer", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> deposer(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("motif") String motif,
+            @RequestParam("idAssiduite") Integer idAssiduite) {
+        try {
+            justificatifService.enregistrerJustificatif(file, motif, idAssiduite);
+            return ResponseEntity.ok("Justificatif déposé avec succès, en attente de validation.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
-        justificatif.setIdJustificatif(id); // Vérifie le nom du champ ID
-        return ResponseEntity.ok(justificatifService.save(justificatif));
-    }
-
-    @Operation(summary = "Supprimer un justificatif")
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        if (justificatifService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
-        justificatifService.deleteById(id);
-        return ResponseEntity.noContent().build();
     }
 }

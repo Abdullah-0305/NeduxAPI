@@ -21,6 +21,8 @@ public class Cours {
     private LocalTime heureDebut;
     private LocalTime heureFin;
 
+    private String fichier;
+
     // --- RELATIONS ESSENTIELLES POUR NEDUX ---
 
     @ManyToOne
