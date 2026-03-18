@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.CoursNoteRequest;
 import com.neduxapi.apinedux.dto.LessonResponseDTO;
 import com.neduxapi.apinedux.entities.Cours;
 import com.neduxapi.apinedux.repositories.CoursRepository;
@@ -113,6 +114,7 @@ public class EDTController {
         dto.setStartTime(c.getHeureDebut().toString());
         dto.setEndTime(c.getHeureFin().toString());
 
+        dto.setNote(c.getNote());
         dto.setUrlFichier(c.getFichier());
 
         // Liste des classes
@@ -121,6 +123,25 @@ public class EDTController {
         }
 
         return dto;
+    }
+
+    @Operation(summary = "Mettre à jour la note d'un cours")
+    @PatchMapping("/{lessonId}/note")
+    public ResponseEntity<?> updateLessonNote(
+            @PathVariable Integer lessonId,
+            @RequestBody CoursNoteRequest request) { // Utilisation du DTO ici
+        try {
+            Cours cours = coursRepository.findById(lessonId)
+                    .orElseThrow(() -> new RuntimeException("Cours introuvable"));
+
+            // On enregistre uniquement le contenu de la note
+            cours.setNote(request.note());
+
+            coursRepository.save(cours);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
+        }
     }
 
     @Operation(summary = "Ajouter ou modifier le fichier d'un cours")

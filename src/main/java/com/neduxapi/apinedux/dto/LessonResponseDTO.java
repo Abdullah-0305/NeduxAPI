@@ -22,5 +22,6 @@ public class LessonResponseDTO {
 
     private List<Integer> idClasses;
 
+    private String note;
     private String urlFichier;
 }
