@@ -29,4 +29,8 @@ public class Etudiant extends Utilisateur {
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Evalue> notes; // Pour le module résultats
+
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Compose> composes;
 }
