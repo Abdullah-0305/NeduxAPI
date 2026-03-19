@@ -44,21 +44,33 @@ public class CoursController {
         return cours != null ? ResponseEntity.ok(cours) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Mettre à jour un cours existant")
+    @Operation(summary = "Mettre à jour un cours (affecte toutes les classes du créneau)")
     @PutMapping("/{id}")
     public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody LessonRequestDTO dto) {
         try {
-            // On s'assure que l'ID du DTO correspond à l'ID de l'URL
-            dto.setIdCours(id);
+            Cours coursRef = coursService.findById(id);
+            if (coursRef == null) return ResponseEntity.notFound().build();
 
-            // Le service va gérer la mise à jour des relations par ID
-            coursService.saveOrUpdate(dto);
+            // 1. Trouver les cours qui étaient liés AVANT la modification
+            List<Cours> anciensCoursLies = coursRepository.findSimultaneousCourses(
+                    coursRef.getJourSemaine(),
+                    coursRef.getHeureDebut(),
+                    coursRef.getSalle().getIdSalle(),
+                    coursRef.getProf().getIdUtilisateur()
+            );
 
-            return ResponseEntity.ok("Cours mis à jour avec succès.");
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.notFound().build();
+            // 2. Mettre à jour chaque cours du groupe avec les nouvelles infos du DTO
+            // On boucle sur les anciens cours pour leur appliquer les nouvelles valeurs (Heure, Salle, Ressource)
+            for (Cours c : anciensCoursLies) {
+                dto.setIdCours(c.getIdCours());
+                // On s'assure de garder l'ID de la classe propre à chaque ligne
+                dto.setIdClasses(List.of(c.getClasse().getIdClasse()));
+                coursService.saveOrUpdate(dto);
+            }
+
+            return ResponseEntity.ok("Le créneau a été mis à jour pour toutes les classes concernées.");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur lors de la mise à jour : " + e.getMessage());
+            return ResponseEntity.badRequest().body("Erreur lors de la mise à jour groupée : " + e.getMessage());
         }
     }
 
@@ -74,10 +86,25 @@ public class CoursController {
         }
     }
 
-    @Operation(summary = "Supprimer un cours")
+    @Operation(summary = "Supprimer un cours (et ses occurrences simultanées pour les autres classes)")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        coursService.delete(id);
+        Cours coursRef = coursService.findById(id);
+        if (coursRef == null) return ResponseEntity.notFound().build();
+
+        // 1. Trouver tous les cours jumeaux (même prof, heure, salle)
+        List<Cours> coursLies = coursRepository.findSimultaneousCourses(
+                coursRef.getJourSemaine(),
+                coursRef.getHeureDebut(),
+                coursRef.getSalle().getIdSalle(),
+                coursRef.getProf().getIdUtilisateur()
+        );
+
+        // 2. Supprimer chaque occurrence
+        for (Cours c : coursLies) {
+            coursService.delete(c.getIdCours());
+        }
+
         return ResponseEntity.noContent().build();
     }
 

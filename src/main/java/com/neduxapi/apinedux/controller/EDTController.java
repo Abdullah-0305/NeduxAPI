@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -72,19 +73,6 @@ public class EDTController {
                 .stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
-    @GetMapping("/prof/{idProf}/monthly")
-    public List<LessonResponseDTO> getMonthlyByProf(
-            @PathVariable Integer idProf,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-
-        LocalDate start = date.withDayOfMonth(1);
-        LocalDate end = date.withDayOfMonth(date.lengthOfMonth());
-
-        return coursRepository.findByProf_IdUtilisateurAndJourSemaineBetweenOrderByJourSemaineAscHeureDebutAsc(
-                        idProf, start, end)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
-    }
-
     // --- 3. VUE PAR SALLE ---
 
     @GetMapping("/salle/{idSalle}/weekly")
@@ -98,18 +86,15 @@ public class EDTController {
     private LessonResponseDTO convertToDTO(Cours c) {
         LessonResponseDTO dto = new LessonResponseDTO();
 
-        // IDs Techniques (Empêche le crash System.Int32 en C#)
         dto.setIdCours(c.getIdCours());
         dto.setIdMatiere(c.getRessource() != null ? c.getRessource().getIdRessources() : 0);
         dto.setIdEnseignant(c.getProf() != null ? c.getProf().getIdUtilisateur() : 0);
         dto.setIdSalle(c.getSalle() != null ? c.getSalle().getIdSalle() : 0);
 
-        // Données d'affichage (Strings)
         dto.setMatiere(c.getRessource() != null ? c.getRessource().getTitre() : "Matière inconnue");
         dto.setEnseignant(c.getProf() != null ? (c.getProf().getNom() + " " + c.getProf().getPrenom()) : "Pas de prof");
         dto.setSalle(c.getSalle() != null ? c.getSalle().getNumeroSalle() : "S.A");
 
-        // Formatage Temps/Date
         dto.setDate(c.getJourSemaine().atStartOfDay());
         dto.setStartTime(c.getHeureDebut().toString());
         dto.setEndTime(c.getHeureFin().toString());
@@ -117,28 +102,50 @@ public class EDTController {
         dto.setNote(c.getNote());
         dto.setUrlFichier(c.getFichier());
 
-        // Liste des classes
-        if (c.getClasse() != null) {
-            dto.setIdClasses(List.of(c.getClasse().getIdClasse()));
-        }
+        // RÉCUPÉRATION DES CLASSES (Gestion des cours partagés/Amphi)
+        // On cherche tous les cours ayant lieu au même moment, même salle, même prof
+        List<Cours> coursSimultanes = coursRepository.findSimultaneousCourses(
+                c.getJourSemaine(),
+                c.getHeureDebut(),
+                c.getSalle().getIdSalle(),
+                c.getProf().getIdUtilisateur()
+        );
+
+        dto.setIdClasses(coursSimultanes.stream()
+                .map(j -> j.getClasse().getIdClasse())
+                .distinct().collect(Collectors.toList()));
+
+        dto.setClasses(coursSimultanes.stream()
+                .map(j -> j.getClasse().getNomClasse())
+                .distinct().collect(Collectors.toList()));
 
         return dto;
     }
 
-    @Operation(summary = "Mettre à jour la note d'un cours")
+    @Operation(summary = "Mettre à jour la note d'un cours (pour toutes les classes liées)")
     @PatchMapping("/{lessonId}/note")
     public ResponseEntity<?> updateLessonNote(
             @PathVariable Integer lessonId,
-            @RequestBody CoursNoteRequest request) { // Utilisation du DTO ici
+            @RequestBody CoursNoteRequest request) {
         try {
-            Cours cours = coursRepository.findById(lessonId)
+            // 1. Trouver le cours de référence
+            Cours coursRef = coursRepository.findById(lessonId)
                     .orElseThrow(() -> new RuntimeException("Cours introuvable"));
 
-            // On enregistre uniquement le contenu de la note
-            cours.setNote(request.note());
+            // 2. Trouver tous les cours qui ont lieu en même temps (Amphi/Partagé)
+            List<Cours> tousLesCoursLies = coursRepository.findSimultaneousCourses(
+                    coursRef.getJourSemaine(),
+                    coursRef.getHeureDebut(),
+                    coursRef.getSalle().getIdSalle(),
+                    coursRef.getProf().getIdUtilisateur()
+            );
 
-            coursRepository.save(cours);
-            return ResponseEntity.ok().build();
+            // 3. Mettre à jour la note pour chaque cours trouvé
+            tousLesCoursLies.forEach(c -> c.setNote(request.note()));
+
+            coursRepository.saveAll(tousLesCoursLies);
+
+            return ResponseEntity.ok("Note mise à jour pour " + tousLesCoursLies.size() + " classe(s).");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
@@ -153,7 +160,6 @@ public class EDTController {
             Cours cours = coursRepository.findById(lessonId)
                     .orElseThrow(() -> new RuntimeException("Cours introuvable"));
 
-            // 1. Gérer la suppression si aucun fichier n'est envoyé
             if (file == null || file.isEmpty()) {
                 if (cours.getFichier() != null) {
                     Files.deleteIfExists(Paths.get(uploadPath + cours.getFichier()));
@@ -163,21 +169,17 @@ public class EDTController {
                 return ResponseEntity.ok("Fichier supprimé avec succès.");
             }
 
-            // 2. Supprimer l'ancien fichier physique s'il existe
             if (cours.getFichier() != null) {
                 Files.deleteIfExists(Paths.get(uploadPath + cours.getFichier()));
             }
 
-            // 3. Générer un nom unique : ID_COURS + TIMESTAMP + NOM_ORIGINAL
             String originalName = file.getOriginalFilename();
             String uniqueFileName = "COURS_" + lessonId + "_" + System.currentTimeMillis() + "_" + originalName;
 
-            // 4. Sauvegarde physique
             Path root = Paths.get(uploadPath);
             if (!Files.exists(root)) Files.createDirectories(root);
             Files.copy(file.getInputStream(), root.resolve(uniqueFileName), StandardCopyOption.REPLACE_EXISTING);
 
-            // 5. Mise à jour en base
             cours.setFichier(uniqueFileName);
             coursRepository.save(cours);
 

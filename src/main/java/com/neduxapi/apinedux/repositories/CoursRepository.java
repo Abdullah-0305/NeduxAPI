@@ -5,9 +5,11 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Repository
@@ -36,4 +38,15 @@ public interface CoursRepository extends JpaRepository<Cours, Integer> {
     @Query("DELETE FROM Cours c WHERE c.classe.nomClasse = :nomClasse " +
             "AND c.jourSemaine BETWEEN :start AND :end")
     void deleteByClasseAndPeriod(String nomClasse, LocalDate start, LocalDate end);
+
+    @Query("SELECT c FROM Cours c " +
+            "WHERE c.jourSemaine = :jour " +
+            "AND c.heureDebut = :debut " +
+            "AND c.salle.idSalle = :idSalle " +
+            "AND c.prof.idUtilisateur = :idProf")
+    List<Cours> findSimultaneousCourses(
+            @Param("jour") LocalDate jour,
+            @Param("debut") LocalTime debut,
+            @Param("idSalle") Integer idSalle,
+            @Param("idProf") Integer idProf);
 }

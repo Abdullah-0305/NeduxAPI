@@ -21,6 +21,7 @@ public class LessonResponseDTO {
     private String endTime;
 
     private List<Integer> idClasses;
+    private List<String> classes;
 
     private String note;
     private String urlFichier;
