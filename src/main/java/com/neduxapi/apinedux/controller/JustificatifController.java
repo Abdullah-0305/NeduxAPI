@@ -35,4 +35,15 @@ public class JustificatifController {
             return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
     }
+
+    @Operation(summary = "Supprimer le justificatif lié à une absence spécifique")
+    @DeleteMapping("/absence/{idAssiduite}")
+    public ResponseEntity<?> supprimerParAbsence(@PathVariable Integer idAssiduite) {
+        try {
+            justificatifService.supprimerJustificatifParAssiduite(idAssiduite);
+            return ResponseEntity.ok("Justificatif supprimé et absence réinitialisée.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
+        }
+    }
 }

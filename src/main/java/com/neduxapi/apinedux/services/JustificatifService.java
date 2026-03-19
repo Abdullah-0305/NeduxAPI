@@ -58,4 +58,30 @@ public class JustificatifService {
 
         assiduiteRepository.save(absence);
     }
+
+    @Transactional
+    public void supprimerJustificatifParAssiduite(Integer idAssiduite) throws IOException {
+        // 1. Récupérer l'absence
+        Assiduite absence = assiduiteRepository.findById(idAssiduite)
+                .orElseThrow(() -> new RuntimeException("Absence introuvable"));
+
+        // 2. Vérifier s'il y a un justificatif
+        Justificatif j = absence.getJustificatif();
+        if (j == null) {
+            throw new RuntimeException("Aucun justificatif n'est associé à cette absence.");
+        }
+
+        // 3. Supprimer le fichier physique sur le serveur
+        Path path = Paths.get(uploadPath + j.getUrlDocument());
+        Files.deleteIfExists(path);
+
+        // 4. Détacher le justificatif de l'absence AVANT la suppression
+        absence.setJustificatif(null);
+        absence.setStatut("Non justifiée");
+        absence.setMotif(null);
+        assiduiteRepository.save(absence);
+
+        // 5. Supprimer définitivement l'entrée Justificatif en base
+        justificatifRepository.delete(j);
+    }
 }
