@@ -42,9 +42,20 @@ public class DevoirService {
                 .stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
-    public List<DevoirResponseDTO> findByClasse(Integer idClasse) {
-        return devoirRepository.findByClasses_IdClasseOrderByDateRenduAsc(idClasse)
-                .stream().map(this::convertToDTO).collect(Collectors.toList());
+    public List<DevoirResponseDTO> findByClasse(Integer idClasse, Integer idRessource) {
+        List<Devoir> devoirs;
+
+        if (idRessource != null) {
+            // Si une matière est spécifiée
+            devoirs = devoirRepository.findByClasses_IdClasseAndRessource_IdRessourcesOrderByDateRenduAsc(idClasse, idRessource);
+        } else {
+            // Si aucune matière n'est spécifiée (récupère tout pour la classe)
+            devoirs = devoirRepository.findByClasses_IdClasseOrderByDateRenduAsc(idClasse);
+        }
+
+        return devoirs.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
     private DevoirResponseDTO convertToDTO(Devoir d) {
@@ -52,10 +63,13 @@ public class DevoirService {
                 d.getIdDevoir(),
                 d.getTitre(),
                 d.getDescription(),
-                d.getRessource().getTitre(),
-                d.getProf().getNom() + " " + d.getProf().getPrenom(),
+                d.getRessource() != null ? d.getRessource().getTitre() : "Matière inconnue",
+                d.getProf() != null ? (d.getProf().getNom() + " " + d.getProf().getPrenom()) : "Professeur inconnu",
                 d.getDateRendu(),
-                d.getClasses().stream().map(Classe::getNomClasse).collect(Collectors.toList())
+                d.getDatePublication(), // Ajout de la date générée par l'API
+                d.getClasses() != null ?
+                        d.getClasses().stream().map(Classe::getNomClasse).collect(Collectors.toList()) :
+                        java.util.Collections.emptyList()
         );
     }
 

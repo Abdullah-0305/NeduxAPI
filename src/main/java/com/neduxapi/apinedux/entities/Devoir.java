@@ -24,6 +24,12 @@ public class Devoir {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    private LocalDateTime datePublication;
+    @PrePersist
+    protected void onCreate() {
+        this.datePublication = LocalDateTime.now();
+    }
+
     private LocalDateTime dateRendu;
 
     @ManyToOne

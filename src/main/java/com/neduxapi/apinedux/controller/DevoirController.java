@@ -29,10 +29,14 @@ public class DevoirController {
         return devoirService.findByProf(idProf);
     }
 
-    // Récupérer les devoirs pour une classe spécifique (Vue Étudiant)
+    // Récupérer les devoirs pour une classe spécifique et par matière
+    @Operation(summary = "Récupérer les devoirs d'une classe (avec filtre matière optionnel)")
     @GetMapping("/classe/{idClasse}")
-    public List<DevoirResponseDTO> getByClasse(@PathVariable Integer idClasse) {
-        return devoirService.findByClasse(idClasse);
+    public List<DevoirResponseDTO> getByClasse(
+            @PathVariable Integer idClasse,
+            @RequestParam(required = false) Integer idRessource) {
+
+        return devoirService.findByClasse(idClasse, idRessource);
     }
 
     @Operation(summary = "Mettre à jour un devoir existant")

@@ -8,9 +8,13 @@ import java.util.List;
 @Repository
 public interface DevoirRepository extends JpaRepository<Devoir, Integer> {
 
-    // Pour que le prof voie ses devoirs créés
     List<Devoir> findByProf_IdUtilisateurOrderByDateRenduAsc(Integer idProf);
 
-    // Pour que l'élève voie les devoirs de sa classe
+    // Cette méthode gère les deux cas :
+    // Si idRessource est fourni -> Filtre par Classe AND Matière
+    // Si idRessource est null -> Filtre uniquement par Classe
+    List<Devoir> findByClasses_IdClasseAndRessource_IdRessourcesOrderByDateRenduAsc(Integer idClasse, Integer idRessource);
+
+    // On garde celle-ci pour le cas simple sans paramètre optionnel
     List<Devoir> findByClasses_IdClasseOrderByDateRenduAsc(Integer idClasse);
 }

@@ -10,5 +10,6 @@ public record DevoirResponseDTO(
         String nomRessource,
         String nomProf,
         LocalDateTime dateRendu,
+        LocalDateTime datePublication, // Nouveau
         List<String> nomsClasses
 ) {}
