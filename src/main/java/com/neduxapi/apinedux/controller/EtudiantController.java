@@ -2,25 +2,96 @@ package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.dto.EtudiantDTO;
 import com.neduxapi.apinedux.entities.*;
+import com.neduxapi.apinedux.repositories.DocumentEtudiantRepository;
 import com.neduxapi.apinedux.services.EtudiantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/etudiants")
 @CrossOrigin("*")
-@Tag(name = "Etudiant", description = "Gestion des étudiants")
+@Tag(name = "Etudiant", description = "Gestion des étudiants et de leurs documents")
 @SecurityRequirement(name = "bearerAuth")
 public class EtudiantController {
 
     @Autowired
     private EtudiantService etudiantService;
+
+    @Autowired
+    private DocumentEtudiantRepository documentRepository; // Injection pour les fichiers
+
+    private final String uploadPath = "etudiants/"; // Ton nouveau chemin
+
+    // --- ENDPOINTS DOCUMENTS ---
+
+    @Operation(summary = "Uploader un document pour un étudiant")
+    @PostMapping(value = "/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> uploadDocument(
+            @PathVariable Integer id,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "type", defaultValue = "Divers") String type) {
+        try {
+            Etudiant etu = etudiantService.findById(id);
+            if (etu == null) return ResponseEntity.notFound().build();
+
+            // Création du dossier s'il n'existe pas
+            Path root = Paths.get(uploadPath);
+            if (!Files.exists(root)) Files.createDirectories(root);
+
+            // Nom de fichier unique
+            String fileName = "DOC_" + id + "_" + System.currentTimeMillis() + "_" + file.getOriginalFilename();
+            Files.copy(file.getInputStream(), root.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+
+            // Enregistrement base
+            DocumentEtudiant doc = new DocumentEtudiant();
+            doc.setNomOriginal(file.getOriginalFilename());
+            doc.setNomStockage(fileName);
+            doc.setTypeDocument(type);
+            doc.setDateDepot(LocalDateTime.now());
+            doc.setEtudiant(etu);
+
+            documentRepository.save(doc);
+            return ResponseEntity.status(201).body("Fichier enregistré avec succès : " + fileName);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur upload : " + e.getMessage());
+        }
+    }
+
+    @Operation(summary = "Récupérer la liste des documents d'un étudiant")
+    @GetMapping("/{id}/documents")
+    public ResponseEntity<List<DocumentEtudiant>> getDocuments(@PathVariable Integer id) {
+        return ResponseEntity.ok(documentRepository.findByEtudiant_IdUtilisateur(id));
+    }
+
+    @Operation(summary = "Supprimer un document")
+    @DeleteMapping("/documents/{idDocument}")
+    public ResponseEntity<?> deleteDocument(@PathVariable Integer idDocument) {
+        return documentRepository.findById(idDocument).map(doc -> {
+            try {
+                Files.deleteIfExists(Paths.get(uploadPath + doc.getNomStockage()));
+                documentRepository.delete(doc);
+                return ResponseEntity.noContent().build();
+            } catch (IOException e) {
+                return ResponseEntity.internalServerError().build();
+            }
+        }).orElse(ResponseEntity.notFound().build());
+    }
+
+    // --- ENDPOINTS ETUDIANTS (Existants) ---
 
     @Operation(summary = "Inscription d'un étudiant")
     @PostMapping("/register/{idEtablissement}")
@@ -28,6 +99,9 @@ public class EtudiantController {
         try {
             Etudiant etu = new Etudiant();
             mapDtoToEntity(etu, dto);
+
+            // Mot de passe initial
+            etu.setMotDePasse(dto.getMotDePasse());
 
             Etablissement etab = new Etablissement();
             etab.setIdEtablissement(idEtablissement);
@@ -45,10 +119,8 @@ public class EtudiantController {
         Etudiant existing = etudiantService.findById(id);
         if (existing == null) return ResponseEntity.notFound().build();
 
-        // On reporte les modifs du DTO sur l'entité existante
         mapDtoToEntity(existing, dto);
 
-        // Gestion mdp spécifique
         if (dto.getMotDePasse() != null && !dto.getMotDePasse().isBlank()) {
             existing.setMotDePasse(dto.getMotDePasse());
         }
@@ -76,7 +148,6 @@ public class EtudiantController {
         return ResponseEntity.noContent().build();
     }
 
-    // --- LOGIQUE DE MAPPING ---
     private void mapDtoToEntity(Etudiant entity, EtudiantDTO dto) {
         entity.setNom(dto.getNom());
         entity.setPrenom(dto.getPrenom());
