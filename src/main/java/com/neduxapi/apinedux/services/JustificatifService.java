@@ -25,7 +25,7 @@ public class JustificatifService {
     @Autowired private JustificatifRepository justificatifRepository;
     @Autowired private AssiduiteRepository assiduiteRepository;
 
-    private final String uploadPath = "uploads/justificatifs/";
+    private final String uploadPath = "justificatifs/";
 
     @Transactional
     public void enregistrerJustificatif(MultipartFile file, String motif, Integer idAssiduite) throws IOException {

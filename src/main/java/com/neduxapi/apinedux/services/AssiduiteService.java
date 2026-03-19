@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -77,6 +78,10 @@ public class AssiduiteService {
 
         // 2. On met à jour uniquement le statut
         a.setStatut(nouveauStatut);
+
+        if(nouveauStatut.equals("Justifiée")){
+            a.getJustificatif().setDateValidation(LocalDate.now());
+        }
 
         // 3. On sauvegarde
         Assiduite saved = assiduiteRepository.save(a);
