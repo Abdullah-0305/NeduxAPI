@@ -15,17 +15,15 @@ public class Ressources {
     private Integer idRessources;
 
     private String titre;
-    private Double coefficient;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "id_ressource")
-    private List<ContenuCours> contenus;
-
-    @OneToMany(mappedBy = "ressource")
-    @JsonIgnore
-    private List<Evalue> evaluations;
+    // Dossiers racines de la ressource (ceux qui n'ont pas de parent)
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL)
+    private List<DossierRessource> dossiers;
 }

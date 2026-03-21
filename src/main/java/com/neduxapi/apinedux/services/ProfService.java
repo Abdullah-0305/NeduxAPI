@@ -107,11 +107,7 @@ public class ProfService {
         return prof.getRessources().stream()
                 .map(r -> new RessourceResponseDTO(
                         r.getIdRessources(),
-                        r.getTitre(),
-                        r.getCoefficient(),
-                        r.getContenus().stream()
-                                .map(c -> new ContenuResponseDTO(c.getIdContenu(),c.getTexte(), c.getTitre(), c.getUrlFichier())) // À adapter selon ton ContenuResponseDTO
-                                .toList()
+                        r.getTitre()
                 ))
                 .toList();
     }

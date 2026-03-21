@@ -28,21 +28,6 @@ public class RessourcesController {
         return ResponseEntity.status(201).body(ressourcesService.creerRessource(dto));
     }
 
-    @Operation(summary = "Ajouter un support de cours (Prof Desktop / Mobile)")
-    @PostMapping(value = "/{id}/contenu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<String> addContenu(
-            @PathVariable Integer id,
-            @RequestParam("titre") String titre,
-            @RequestParam(value = "texte", required = false) String texte,
-            @RequestPart(value = "file", required = false) MultipartFile file) {
-        try {
-            ressourcesService.ajouterContenu(id, titre, texte, file);
-            return ResponseEntity.ok("Contenu ajouté avec succès");
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
-        }
-    }
-
     @Operation(summary = "Lister toutes les matières d'un établissement (Admin Desktop)")
     @GetMapping("/etablissement/{idEtab}")
     public ResponseEntity<List<RessourceResponseDTO>> getByEtab(@PathVariable Integer idEtab) {

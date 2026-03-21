@@ -33,35 +33,10 @@ public class RessourcesService {
         // 2. Création si le titre est libre
         Ressources res = new Ressources();
         res.setTitre(dto.titre());
-        res.setCoefficient(dto.coefficient());
         res.setEtablissement(etablissementRepository.findById(dto.idEtablissement())
                 .orElseThrow(() -> new RuntimeException("Établissement non trouvé")));
 
         return ressourcesRepository.save(res);
-    }
-
-    @Transactional
-    public void ajouterContenu(Integer idRes, String titre, String texte, MultipartFile file) throws IOException {
-        Ressources res = ressourcesRepository.findById(idRes)
-                .orElseThrow(() -> new RuntimeException("Ressource introuvable"));
-
-        ContenuCours contenu = new ContenuCours();
-        contenu.setTitre(titre);
-        contenu.setTexte(texte);
-
-        if (file != null && !file.isEmpty()) {
-            File directory = new File(UPLOAD_DIR);
-            if (!directory.exists()) directory.mkdirs();
-
-            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-            Path path = Paths.get(UPLOAD_DIR + fileName);
-            Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
-
-            contenu.setUrlFichier(fileName);
-        }
-
-        res.getContenus().add(contenu);
-        ressourcesRepository.save(res);
     }
 
     public List<RessourceResponseDTO> listerParEtablissement(Integer idEtab) {
@@ -73,20 +48,9 @@ public class RessourcesService {
 
     private RessourceResponseDTO mapToResponseDTO(Ressources res) {
 
-        List<ContenuResponseDTO> supports = res.getContenus().stream()
-                .map(c -> new ContenuResponseDTO(
-                        c.getIdContenu(),
-                        c.getTitre(),
-                        c.getTexte(),
-                        c.getUrlFichier()
-                ))
-                .toList();
-
         return new RessourceResponseDTO(
                 res.getIdRessources(),
-                res.getTitre(),
-                res.getCoefficient(),
-                supports
+                res.getTitre()
         );
     }
 
@@ -94,13 +58,6 @@ public class RessourcesService {
     public void supprimerParNom(String titre) {
         Ressources res = ressourcesRepository.findByTitre(titre)
                 .orElseThrow(() -> new RuntimeException("Ressource non trouvée avec le titre : " + titre));
-
-        // 1. Délier les évaluations (Notes) si nécessaire
-        // Si tu veux garder les notes sans matière, mets l'ID à null.
-        // Si tu veux tout supprimer :
-        if (res.getEvaluations() != null) {
-            res.getEvaluations().clear();
-        }
 
         // 2. Suppression effective
         ressourcesRepository.delete(res);

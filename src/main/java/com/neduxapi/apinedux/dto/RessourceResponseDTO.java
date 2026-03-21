@@ -4,8 +4,6 @@ import java.util.List;
 
 public record RessourceResponseDTO(
         Integer idRessource,
-        String titre,
-        Double coefficient,
-        List<ContenuResponseDTO> supportsCours
+        String titre
 ) {}
 
