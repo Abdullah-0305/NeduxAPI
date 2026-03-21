@@ -52,6 +52,13 @@ public class RetardService {
 
     @Transactional
     public RetardResponseDTO saveFromDTO(RetardRequestDTO dto) {
+        String statut = dto.statut();
+        List<String> statutsAutorises = List.of("Non justifiée", "Justifiée", "En attente");
+
+        if (!statutsAutorises.contains(statut)) {
+            throw new IllegalArgumentException("Statut invalide. Les valeurs autorisées sont : " + statutsAutorises);
+        }
+
         Retard r = new Retard();
 
         Etudiant etu = etudiantRepository.findById(dto.idEtudiant())

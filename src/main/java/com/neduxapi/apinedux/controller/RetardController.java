@@ -32,7 +32,10 @@ public class RetardController {
         }
     }
 
-    @Operation(summary = "Enregistrer un nouveau retard (WPF Admin/Prof)")
+    @Operation(
+            summary = "Enregistrer un retard (WPF)",
+            description = "Crée un nouveau retard. **Valeurs acceptées pour le statut :** 'Non justifiée', 'Justifiée', 'En attente'."
+    )
     @PostMapping
     public ResponseEntity<?> create(@RequestBody RetardRequestDTO dto) {
         try {

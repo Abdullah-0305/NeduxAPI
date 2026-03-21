@@ -5,6 +5,7 @@ import com.neduxapi.apinedux.dto.AssiduiteRequestDTO;
 import com.neduxapi.apinedux.entities.Assiduite;
 import com.neduxapi.apinedux.services.AssiduiteService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,14 +44,22 @@ public class AssiduiteController {
         return assiduiteService.listerAbsencesParClasseDTO(idClasse, idEtab);
     }
 
-    @Operation(summary = "Enregistrer une absence (WPF)")
+    @Operation(
+            summary = "Enregistrer une absence (WPF)",
+            description = "Crée une nouvelle absence. **Valeurs acceptées pour le statut :** 'Non justifiée', 'Justifiée', 'En attente'."
+    )
+    @ApiResponse(responseCode = "201", description = "Absence créée avec succès")
+    @ApiResponse(responseCode = "400", description = "Statut invalide ou données manquantes")
     @PostMapping
     public ResponseEntity<?> create(@RequestBody AssiduiteRequestDTO dto) {
         try {
             Assiduite saved = assiduiteService.saveFromDTO(dto);
             return ResponseEntity.status(201).body(assiduiteService.mapToDTO(saved));
+        } catch (IllegalArgumentException e) {
+            // Capture l'erreur de validation du statut lancée par le service
+            return ResponseEntity.badRequest().body("Erreur de validation : " + e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur lors de la création : " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Erreur lors de la création : " + e.getMessage());
         }
     }
 

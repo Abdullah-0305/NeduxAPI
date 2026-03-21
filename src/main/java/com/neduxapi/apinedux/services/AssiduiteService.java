@@ -33,6 +33,14 @@ public class AssiduiteService {
 
     @Transactional
     public Assiduite saveFromDTO(AssiduiteRequestDTO dto) {
+        // 1. Validation du statut
+        String statut = dto.getStatut();
+        List<String> statutsAutorises = List.of("Non justifiée", "Justifiée", "En attente");
+
+        if (!statutsAutorises.contains(statut)) {
+            throw new IllegalArgumentException("Statut invalide. Les valeurs autorisées sont : " + statutsAutorises);
+        }
+
         Assiduite a = new Assiduite();
 
         Etudiant etu = etudiantRepository.findById(dto.getIdEtudiant())
@@ -41,7 +49,7 @@ public class AssiduiteService {
         a.setEtudiant(etu);
         a.setDateDebut(LocalDateTime.parse(dto.getDateDebut(), formatter));
         a.setDateFin(LocalDateTime.parse(dto.getDateFin(), formatter));
-        a.setStatut(dto.getStatut());
+        a.setStatut(statut); // On utilise la valeur validée
         a.setMotif(dto.getMotif());
 
         return assiduiteRepository.save(a);
