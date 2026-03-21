@@ -3,8 +3,10 @@ package com.neduxapi.apinedux.services;
 import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Assiduite;
 import com.neduxapi.apinedux.entities.Justificatif;
+import com.neduxapi.apinedux.entities.Retard;
 import com.neduxapi.apinedux.repositories.AssiduiteRepository;
 import com.neduxapi.apinedux.repositories.JustificatifRepository;
+import com.neduxapi.apinedux.repositories.RetardRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,7 @@ public class JustificatifService {
 
     @Autowired private JustificatifRepository justificatifRepository;
     @Autowired private AssiduiteRepository assiduiteRepository;
+    @Autowired private RetardRepository retardRepository;
 
     private final String uploadPath = "justificatifs/";
 
@@ -82,6 +85,64 @@ public class JustificatifService {
         assiduiteRepository.save(absence);
 
         // 5. Supprimer définitivement l'entrée Justificatif en base
+        justificatifRepository.delete(j);
+    }
+
+    @Transactional
+    public void enregistrerJustificatifRetard(MultipartFile file, String motif, Integer idRetard) throws IOException {
+        // 1. Récupérer le retard
+        Retard retard = retardRepository.findById(idRetard)
+                .orElseThrow(() -> new RuntimeException("Retard non trouvé"));
+
+        // 2. Sauvegarde du fichier
+        String originalName = file.getOriginalFilename();
+        String extension = originalName.substring(originalName.lastIndexOf("."));
+        String fileName = "JUSTIF_RETARD_" + idRetard + "_" + System.currentTimeMillis() + extension;
+
+        Path root = Paths.get(uploadPath);
+        if (!Files.exists(root)) Files.createDirectories(root);
+        Files.copy(file.getInputStream(), root.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+
+        // 3. Création du Justificatif
+        Justificatif j = new Justificatif();
+        j.setDescription(motif);
+        j.setUrlDocument(fileName);
+        j.setStatut("EN_ATTENTE");
+        j.setDateDepot(LocalDate.now());
+
+        Justificatif savedJ = justificatifRepository.save(j);
+
+        // 4. Mise à jour du Retard
+        retard.setJustificatif(savedJ);
+        retard.setStatut("En attente");
+        retard.setMotif(motif);
+
+        retardRepository.save(retard);
+    }
+
+    @Transactional
+    public void supprimerJustificatifParRetard(Integer idRetard) throws IOException {
+        // 1. Récupérer le retard
+        Retard retard = retardRepository.findById(idRetard)
+                .orElseThrow(() -> new RuntimeException("Retard introuvable"));
+
+        // 2. Vérifier s'il y a un justificatif
+        Justificatif j = retard.getJustificatif();
+        if (j == null) {
+            throw new RuntimeException("Aucun justificatif associé à ce retard.");
+        }
+
+        // 3. Supprimer le fichier physique
+        Path path = Paths.get(uploadPath + j.getUrlDocument());
+        Files.deleteIfExists(path);
+
+        // 4. Détacher et réinitialiser le retard
+        retard.setJustificatif(null);
+        retard.setStatut("Non justifié");
+        retard.setMotif(null);
+        retardRepository.save(retard);
+
+        // 5. Supprimer le justificatif en base
         justificatifRepository.delete(j);
     }
 }

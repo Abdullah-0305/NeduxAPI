@@ -22,26 +22,52 @@ public class JustificatifController {
     @Autowired
     private JustificatifService justificatifService;
 
-    @Operation(summary = "Déposer un justificatif pour une absence spécifique")
-    @PostMapping(value = "/deposer", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<?> deposer(
+    @Operation(summary = "Déposer un justificatif pour une absence")
+    @PostMapping(value = "/deposer/absence", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> deposerAbsence(
             @RequestParam("file") MultipartFile file,
             @RequestParam("motif") String motif,
             @RequestParam("idAssiduite") Integer idAssiduite) {
         try {
             justificatifService.enregistrerJustificatif(file, motif, idAssiduite);
-            return ResponseEntity.ok("Justificatif déposé avec succès, en attente de validation.");
+            return ResponseEntity.ok("Justificatif d'absence déposé.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
     }
 
-    @Operation(summary = "Supprimer le justificatif lié à une absence spécifique")
     @DeleteMapping("/absence/{idAssiduite}")
     public ResponseEntity<?> supprimerParAbsence(@PathVariable Integer idAssiduite) {
         try {
             justificatifService.supprimerJustificatifParAssiduite(idAssiduite);
-            return ResponseEntity.ok("Justificatif supprimé et absence réinitialisée.");
+            return ResponseEntity.ok("Justificatif d'absence supprimé.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
+        }
+    }
+
+    // --- RETARDS ---
+
+    @Operation(summary = "Déposer un justificatif pour un retard")
+    @PostMapping(value = "/deposer/retard", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> deposerRetard(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam("motif") String motif,
+            @RequestParam("idRetard") Integer idRetard) {
+        try {
+            justificatifService.enregistrerJustificatifRetard(file, motif, idRetard);
+            return ResponseEntity.ok("Justificatif de retard déposé.");
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
+        }
+    }
+
+    @Operation(summary = "Supprimer le justificatif lié à un retard spécifique")
+    @DeleteMapping("/retard/{idRetard}")
+    public ResponseEntity<?> supprimerParRetard(@PathVariable Integer idRetard) {
+        try {
+            justificatifService.supprimerJustificatifParRetard(idRetard);
+            return ResponseEntity.ok("Justificatif de retard supprimé.");
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Erreur : " + e.getMessage());
         }
