@@ -24,33 +24,25 @@ public class RessourceContenuService {
     private final FichierRepository fichierRepository;
     private final RessourcesRepository ressourceRepository;
 
+    // Un seul dossier par ressource, pas de sous-dossiers physiques
     private final String BASE_PATH = "uploads/ressources/";
 
     @Transactional
     public DossierRessource creerDossier(String nom, Integer idRessource, Integer idParent) {
         Ressources res = ressourceRepository.findById(idRessource).orElseThrow();
+
         DossierRessource dossier = new DossierRessource();
         dossier.setNom(nom);
         dossier.setRessource(res);
 
-        String fullPath = BASE_PATH + idRessource + "/";
-
         if (idParent != null) {
             DossierRessource parent = dossierRepository.findById(idParent).orElseThrow();
             dossier.setParent(parent);
-            fullPath = parent.getPath() + nom + "/";
-        } else {
-            fullPath += nom + "/";
         }
 
-        dossier.setPath(fullPath);
-
-        // Création physique du dossier
-        try {
-            Files.createDirectories(Paths.get(fullPath));
-        } catch (IOException e) {
-            throw new RuntimeException("Erreur création dossier physique");
-        }
+        // On n'a plus besoin de "path" physique complexe
+        // Le path devient purement indicatif pour le front si besoin
+        dossier.setPath(nom);
 
         return dossierRepository.save(dossier);
     }
@@ -60,24 +52,32 @@ public class RessourceContenuService {
         DossierRessource dossier = dossierRepository.findById(idDossier).orElseThrow();
         Ressources res = ressourceRepository.findById(idRessource).orElseThrow();
 
-        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-        Path targetPath = Paths.get(dossier.getPath()).resolve(fileName);
+        // 1. On crée le dossier de la ressource s'il n'existe pas (un seul niveau)
+        Path ressourceRoot = Paths.get(BASE_PATH + idRessource);
+        if (!Files.exists(ressourceRoot)) Files.createDirectories(ressourceRoot);
 
+        // 2. Nom unique pour éviter les collisions (plusieurs fichiers "cours.pdf" dans des dossiers virtuels différents)
+        String uniqueName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+        Path targetPath = ressourceRoot.resolve(uniqueName);
+
+        // 3. Copie physique unique
         Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
+        // 4. Enregistrement en base
         FichierRessource f = new FichierRessource();
-        f.setNom(file.getOriginalFilename());
-        f.setUrl(fileName);
+        f.setNom(file.getOriginalFilename()); // Nom d'affichage pour le WPF
+        f.setUrl(uniqueName);                 // Nom réel sur le disque
         f.setTailleOctets(file.getSize());
         f.setType(getFileExtension(file.getOriginalFilename()));
         f.setDossier(dossier);
         f.setRessource(res);
-        f.setPath(targetPath.toString());
+        f.setPath(targetPath.toString()); // Path vers le fichier plat
 
         return fichierRepository.save(f);
     }
 
     private String getFileExtension(String fileName) {
-        return fileName.substring(fileName.lastIndexOf(".") + 1);
+        int lastDot = fileName.lastIndexOf(".");
+        return (lastDot == -1) ? "" : fileName.substring(lastDot + 1);
     }
 }
