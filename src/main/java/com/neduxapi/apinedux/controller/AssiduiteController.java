@@ -16,7 +16,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/assiduitees")
 @CrossOrigin("*")
-@Tag(name = "Assiduite", description = "Gestion des absences et retards")
+@Tag(name = "Absences", description = "Gestion des absences")
 @SecurityRequirement(name = "bearerAuth")
 public class AssiduiteController {
 

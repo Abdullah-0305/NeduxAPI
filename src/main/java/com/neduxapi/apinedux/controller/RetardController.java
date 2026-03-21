@@ -1,5 +1,7 @@
-package com.neduxapi.apinedux.dto;
+package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.RetardRequestDTO;
+import com.neduxapi.apinedux.dto.RetardResponseDTO;
 import com.neduxapi.apinedux.services.RetardService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
