@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/cours") // Le nom est déjà au pluriel, c'est parfait
@@ -44,14 +45,14 @@ public class CoursController {
         return cours != null ? ResponseEntity.ok(cours) : ResponseEntity.notFound().build();
     }
 
-    @Operation(summary = "Mettre à jour un cours (affecte toutes les classes du créneau)")
+    @Operation(summary = "Mettre à jour un cours (Gère l'ajout/suppression de classes sur le créneau)")
     @PutMapping("/{id}")
     public ResponseEntity<?> update(@PathVariable Integer id, @RequestBody LessonRequestDTO dto) {
         try {
             Cours coursRef = coursService.findById(id);
             if (coursRef == null) return ResponseEntity.notFound().build();
 
-            // 1. Trouver les cours qui étaient liés AVANT la modification
+            // 1. Trouver tous les cours qui étaient liés AVANT (le groupe actuel)
             List<Cours> anciensCoursLies = coursRepository.findSimultaneousCourses(
                     coursRef.getJourSemaine(),
                     coursRef.getHeureDebut(),
@@ -59,19 +60,57 @@ public class CoursController {
                     coursRef.getProf().getIdUtilisateur()
             );
 
-            // 2. Mettre à jour chaque cours du groupe avec les nouvelles infos du DTO
-            // On boucle sur les anciens cours pour leur appliquer les nouvelles valeurs (Heure, Salle, Ressource)
+            // Liste des IDs de classes qui étaient déjà présentes
+            List<Integer> anciensIdsClasses = anciensCoursLies.stream()
+                    .map(c -> c.getClasse().getIdClasse())
+                    .toList();
+
+            // 2. SUPPRESSION : Si une classe était là avant mais n'est plus dans le DTO
             for (Cours c : anciensCoursLies) {
-                dto.setIdCours(c.getIdCours());
-                // On s'assure de garder l'ID de la classe propre à chaque ligne
-                dto.setIdClasses(List.of(c.getClasse().getIdClasse()));
-                coursService.saveOrUpdate(dto);
+                if (!dto.getIdClasses().contains(c.getClasse().getIdClasse())) {
+                    coursService.delete(c.getIdCours());
+                }
             }
 
-            return ResponseEntity.ok("Le créneau a été mis à jour pour toutes les classes concernées.");
+            // 3. MISE À JOUR / CRÉATION : Pour chaque ID de classe reçu dans le DTO
+            for (Integer idClassePorte : dto.getIdClasses()) {
+                // On cherche si le cours existe déjà pour cette classe précise dans le groupe
+                Cours coursPourCetteClasse = anciensCoursLies.stream()
+                        .filter(c -> c.getClasse().getIdClasse().equals(idClassePorte))
+                        .findFirst()
+                        .orElse(null);
+
+                // On prépare un DTO temporaire pour une seule classe à la fois
+                LessonRequestDTO uniqueDto = copyDto(dto);
+                uniqueDto.setIdClasses(List.of(idClassePorte));
+
+                if (coursPourCetteClasse != null) {
+                    // Mise à jour de l'existant
+                    uniqueDto.setIdCours(coursPourCetteClasse.getIdCours());
+                } else {
+                    // C'est une nouvelle classe ajoutée au créneau !
+                    uniqueDto.setIdCours(null);
+                }
+
+                coursService.saveOrUpdate(uniqueDto);
+            }
+
+            return ResponseEntity.ok("Le créneau a été synchronisé pour toutes les classes.");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Erreur lors de la mise à jour groupée : " + e.getMessage());
+            return ResponseEntity.badRequest().body("Erreur lors de la synchronisation : " + e.getMessage());
         }
+    }
+
+    // Petite méthode utilitaire pour cloner le DTO proprement
+    private LessonRequestDTO copyDto(LessonRequestDTO original) {
+        LessonRequestDTO copy = new LessonRequestDTO();
+        copy.setDate(original.getDate());
+        copy.setStartTime(original.getStartTime());
+        copy.setEndTime(original.getEndTime());
+        copy.setIdMatiere(original.getIdMatiere());
+        copy.setIdEnseignant(original.getIdEnseignant());
+        copy.setIdSalle(original.getIdSalle());
+        return copy;
     }
 
     @Operation(summary = "Ajouter ou modifier un cours (gère plusieurs classes)")
