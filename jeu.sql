@@ -47,9 +47,9 @@ INSERT INTO nedux.utilisateur (id_utilisateur, nom, prenom, mail, nom_utilisateu
                                                                                                                                          (5, 'Prof', 'Generique', 'prof@nedux.fr', 'prof', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'PROF'),
                                                                                                                                          (6, 'Etu', 'Generique', 'etu@nedux.fr', 'etu', '$2a$12$wk8RLi/oOMiX2CBndrnySOe0WFhy0UY0LUQ4URMVcvqceIpyy74HS', 1, 'ETUDIANT');
 
-INSERT INTO nedux.admin (id_utilisateur, poste) VALUES (1, 'Directeur'), (2, 'CTO'), (3, 'Admin SI'), (4, 'Lead Dev');
+INSERT INTO nedux.admin (id_utilisateur, poste) VALUES (1, 'Directeur'), (3, 'Admin SI'), (4, 'Lead Dev');
 INSERT INTO nedux.enseignants (id_utilisateur, specialite) VALUES (5, 'Tronc Commun');
-INSERT INTO nedux.etudiants (id_utilisateur, numero_etudiant, id_classe) VALUES (6, '2026-GEN', 1);
+INSERT INTO nedux.etudiants (id_utilisateur, numero_etudiant, id_classe) VALUES (6, '2026-GEN', 1), (2, '2026-GEN-2', 1);
 
 -- 4. GÉNÉRATION AUTOMATIQUE (Professeurs & Étudiants - IDs > 6)
 -- 50 Professeurs
