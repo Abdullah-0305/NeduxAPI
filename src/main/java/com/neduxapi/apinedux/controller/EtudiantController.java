@@ -33,9 +33,9 @@ public class EtudiantController {
     private EtudiantService etudiantService;
 
     @Autowired
-    private DocumentEtudiantRepository documentRepository; // Injection pour les fichiers
+    private DocumentEtudiantRepository documentRepository;
 
-    private final String uploadPath = "etudiants/"; // Ton nouveau chemin
+    private final String uploadPath = "etudiants/";
 
     // --- ENDPOINTS DOCUMENTS ---
 
@@ -49,15 +49,12 @@ public class EtudiantController {
             Etudiant etu = etudiantService.findById(id);
             if (etu == null) return ResponseEntity.notFound().build();
 
-            // Création du dossier s'il n'existe pas
             Path root = Paths.get(uploadPath);
             if (!Files.exists(root)) Files.createDirectories(root);
 
-            // Nom de fichier unique
             String fileName = "DOC_" + id + "_" + System.currentTimeMillis() + "_" + file.getOriginalFilename();
             Files.copy(file.getInputStream(), root.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
 
-            // Enregistrement base
             DocumentEtudiant doc = new DocumentEtudiant();
             doc.setNomOriginal(file.getOriginalFilename());
             doc.setNomStockage(fileName);
@@ -75,7 +72,6 @@ public class EtudiantController {
     @GetMapping("/{id}/documents")
     public ResponseEntity<List<DocumentDTO>> getDocuments(@PathVariable Integer id) {
         List<DocumentEtudiant> docs = documentRepository.findByEtudiant_IdUtilisateur(id);
-
         List<DocumentDTO> dtos = docs.stream().map(doc -> {
             DocumentDTO dto = new DocumentDTO();
             dto.setIdDocument(doc.getIdDocument());
@@ -85,7 +81,6 @@ public class EtudiantController {
             dto.setDateDepot(doc.getDateDepot().toString());
             return dto;
         }).toList();
-
         return ResponseEntity.ok(dtos);
     }
 
@@ -103,7 +98,7 @@ public class EtudiantController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    // --- ENDPOINTS ETUDIANTS (Existants) ---
+    // --- ENDPOINTS ETUDIANTS ---
 
     @Operation(summary = "Inscription d'un étudiant")
     @PostMapping("/register/{idEtablissement}")
@@ -111,8 +106,6 @@ public class EtudiantController {
         try {
             Etudiant etu = new Etudiant();
             mapDtoToEntity(etu, dto);
-
-            // Mot de passe initial
             etu.setMotDePasse(dto.getMotDePasse());
 
             Etablissement etab = new Etablissement();
@@ -132,7 +125,6 @@ public class EtudiantController {
         if (existing == null) return ResponseEntity.notFound().build();
 
         mapDtoToEntity(existing, dto);
-
         if (dto.getMotDePasse() != null && !dto.getMotDePasse().isBlank()) {
             existing.setMotDePasse(dto.getMotDePasse());
         }
@@ -145,12 +137,14 @@ public class EtudiantController {
     }
 
     @GetMapping
-    public List<Etudiant> getAll() { return etudiantService.findAll(); }
+    public List<EtudiantDTO> getAll() {
+        return etudiantService.findAll();
+    }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Etudiant> getById(@PathVariable Integer id) {
-        Etudiant e = etudiantService.findById(id);
-        return e != null ? ResponseEntity.ok(e) : ResponseEntity.notFound().build();
+    public ResponseEntity<EtudiantDTO> getById(@PathVariable Integer id) {
+        EtudiantDTO dto = etudiantService.findByIdDto(id);
+        return dto != null ? ResponseEntity.ok(dto) : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}")
