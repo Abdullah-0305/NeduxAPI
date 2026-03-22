@@ -50,7 +50,8 @@ public class RessourcesService {
 
         return new RessourceResponseDTO(
                 res.getIdRessources(),
-                res.getTitre()
+                res.getTitre(),
+                res.getDescription()
         );
     }
 

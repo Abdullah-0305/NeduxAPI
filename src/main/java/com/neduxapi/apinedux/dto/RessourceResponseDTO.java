@@ -4,6 +4,7 @@ import java.util.List;
 
 public record RessourceResponseDTO(
         Integer idRessource,
-        String titre
+        String titre,
+        String description
 ) {}
 

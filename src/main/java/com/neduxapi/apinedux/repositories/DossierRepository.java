@@ -8,9 +8,12 @@ import java.util.List;
 @Repository
 public interface DossierRepository extends JpaRepository<DossierRessource, Integer> {
 
-    // Utile pour récupérer la racine (les dossiers qui n'ont pas de parent)
+    // 1. Récupérer TOUS les dossiers d'une ressource (indispensable pour reconstruire l'arbre en RAM)
+    List<DossierRessource> findByRessource_IdRessources(Integer idRessource);
+
+    // 2. Récupérer uniquement la racine (dossiers sans parent)
     List<DossierRessource> findByRessource_IdRessourcesAndParentIsNull(Integer idRessource);
 
-    // Utile pour récupérer les sous-dossiers d'un dossier spécifique
+    // 3. Récupérer les enfants directs d'un dossier
     List<DossierRessource> findByParent_IdDossier(Integer idParent);
 }

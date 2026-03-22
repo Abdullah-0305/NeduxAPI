@@ -107,7 +107,8 @@ public class ProfService {
         return prof.getRessources().stream()
                 .map(r -> new RessourceResponseDTO(
                         r.getIdRessources(),
-                        r.getTitre()
+                        r.getTitre(),
+                        r.getDescription()
                 ))
                 .toList();
     }
