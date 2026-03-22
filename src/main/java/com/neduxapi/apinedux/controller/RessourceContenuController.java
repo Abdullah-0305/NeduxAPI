@@ -43,7 +43,7 @@ public class RessourceContenuController {
     @PostMapping(value = "/fichier", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<FichierDTO> uploadFichier(
             @RequestParam MultipartFile file,
-            @RequestParam Integer idDossier,
+            @RequestParam(required = false) Integer idDossier,
             @RequestParam Integer idRessource) throws IOException {
         return ResponseEntity.ok(service.ajouterFichier(file, idDossier, idRessource));
     }

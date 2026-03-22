@@ -11,6 +11,7 @@ import com.neduxapi.apinedux.repositories.RessourcesRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,26 +23,28 @@ public class RessourceMobileService {
     private final FichierRepository fichierRepository;
 
     public List<CourseMaterialDTO> getContenusPourClasse(Integer idClasse) {
-        // 1. Récupérer toutes les matières (Ressources) de la classe
+        // 1. Récupérer toutes les matières (Ressources) de la classe via le nouveau repo
         List<Ressources> matieres = ressourcesRepository.findByClasseId(idClasse);
 
         return matieres.stream().map(matiere -> {
             CourseMaterialDTO mDto = new CourseMaterialDTO();
             mDto.setIdRessource(matiere.getIdRessources());
             mDto.setTitre(matiere.getTitre());
-            mDto.setDescription(cleanXamlToText(matiere.getDescription()));
 
-            // 2. Récupérer TOUS les dossiers et fichiers de cette matière
+            // On utilise désormais le Markdown pour le mobile
+            mDto.setDescription(matiere.getDescription());
+
+            // 2. Récupérer TOUS les dossiers et fichiers liés à cette matière
             List<DossierRessource> tousDossiers = dossierRepository.findByRessource_IdRessources(matiere.getIdRessources());
             List<FichierRessource> tousFichiers = fichierRepository.findByRessource_IdRessources(matiere.getIdRessources());
 
-            // 3. Mapper les dossiers avec leurs fichiers (Children)
+            // 3. Mapper les dossiers racines (ceux qui n'ont pas de parent)
             List<CourseResourceDTO> resources = tousDossiers.stream()
-                    .filter(d -> d.getParent() == null) // Uniquement les dossiers racines
+                    .filter(d -> d.getParent() == null)
                     .map(d -> mapDossierToResource(d, tousFichiers))
                     .collect(Collectors.toList());
 
-            // 4. Ajouter les fichiers qui n'ont pas de dossier (racines physiques)
+            // 4. Ajouter les fichiers "orphelins" (ceux qui n'ont pas de dossier = racine)
             List<CourseResourceDTO> fichiersRacines = tousFichiers.stream()
                     .filter(f -> f.getDossier() == null)
                     .map(this::mapFichierToResource)
@@ -60,12 +63,13 @@ public class RessourceMobileService {
         dto.setNom(d.getNom());
         dto.setFolder(true);
 
-        // On filtre les fichiers appartenant à ce dossier
-        dto.setFichiers(tousFichiers.stream()
+        // On filtre les fichiers appartenant à ce dossier précis
+        List<CourseResourceDTO> enfants = tousFichiers.stream()
                 .filter(f -> f.getDossier() != null && f.getDossier().getIdDossier().equals(d.getIdDossier()))
                 .map(this::mapFichierToResource)
-                .collect(Collectors.toList()));
+                .collect(Collectors.toList());
 
+        dto.setFichiers(enfants);
         return dto;
     }
 
@@ -78,30 +82,5 @@ public class RessourceMobileService {
         dto.setUrl(f.getUrl());
         dto.setTailleOctets(f.getTailleOctets());
         return dto;
-    }
-
-    private String cleanXamlToText(String xaml) {
-        if (xaml == null || !xaml.contains("<")) return xaml;
-
-        try {
-            // 1. On extrait le contenu des balises <Run ...>Texte</Run>
-            // La regex cherche ce qui est entre les balises Run en ignorant les attributs
-            String result = xaml.replaceAll("(?i)<Run[^>]*>(.*?)</Run>", "$1");
-
-            // 2. On remplace les balises de paragraphe par des retours à la ligne
-            result = result.replaceAll("(?i)<Paragraph[^>]*>", "");
-            result = result.replaceAll("(?i)</Paragraph>", "\n");
-
-            // 3. On supprime toutes les autres balises XML restantes (Section, Span, etc.)
-            result = result.replaceAll("<[^>]*>", "");
-
-            // 4. On nettoie les entités XML (ex: &amp; -> &) et les espaces en trop
-            return result.replace("&amp;", "&")
-                    .replace("&lt;", "<")
-                    .replace("&gt;", ">")
-                    .trim();
-        } catch (Exception e) {
-            return "Erreur de formatage de description";
-        }
     }
 }

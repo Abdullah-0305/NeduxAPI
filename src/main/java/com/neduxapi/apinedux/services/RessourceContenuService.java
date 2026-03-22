@@ -62,9 +62,18 @@ public class RessourceContenuService {
 
     @Transactional
     public FichierDTO ajouterFichier(MultipartFile file, Integer idDossier, Integer idRessource) throws IOException {
-        DossierRessource dossier = dossierRepository.findById(idDossier).orElseThrow();
-        Ressources res = ressourceRepository.findById(idRessource).orElseThrow();
+        // 1. Récupération de la ressource (obligatoire)
+        Ressources res = ressourceRepository.findById(idRessource)
+                .orElseThrow(() -> new RuntimeException("Ressource introuvable"));
 
+        // 2. Récupération du dossier (optionnel)
+        DossierRessource dossier = null;
+        if (idDossier != null && idDossier > 0) {
+            dossier = dossierRepository.findById(idDossier)
+                    .orElseThrow(() -> new RuntimeException("Dossier introuvable"));
+        }
+
+        // 3. Gestion du stockage physique
         Path ressourceRoot = Paths.get(BASE_PATH + idRessource);
         if (!Files.exists(ressourceRoot)) Files.createDirectories(ressourceRoot);
 
@@ -72,13 +81,15 @@ public class RessourceContenuService {
         Path targetPath = ressourceRoot.resolve(uniqueName);
         Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
 
+        // 4. Création de l'entité
         FichierRessource f = new FichierRessource();
         f.setNom(file.getOriginalFilename());
         f.setUrl(uniqueName);
         f.setTailleOctets(file.getSize());
         f.setType(getFileExtension(file.getOriginalFilename()));
-        f.setDossier(dossier);
+
         f.setRessource(res);
+        f.setDossier(dossier); // Sera null si idDossier n'est pas fourni
         f.setPath(targetPath.toString());
 
         return mapToFichierDTO(fichierRepository.save(f));
