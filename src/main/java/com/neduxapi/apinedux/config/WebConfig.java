@@ -25,5 +25,9 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/etudiants/**")
                 .addResourceLocations("file:etudiants/")
                 .setCachePeriod(0);
+
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:uploads/")
+                .setCachePeriod(0);
     }
 }

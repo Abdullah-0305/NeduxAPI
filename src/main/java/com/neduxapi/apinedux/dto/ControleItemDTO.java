@@ -2,6 +2,8 @@ package com.neduxapi.apinedux.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class ControleItemDTO {
     private int idControle;
@@ -13,5 +15,6 @@ public class ControleItemDTO {
     private double coefficient;
     private String date;
     private double noteSur;
+    private String appreciation;
     private List<NoteItemDTO> notes;
 }
