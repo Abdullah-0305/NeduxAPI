@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.ClasseDTO;
 import com.neduxapi.apinedux.entities.Classe;
 import com.neduxapi.apinedux.entities.Etablissement;
 import com.neduxapi.apinedux.repositories.RessourcesRepository;
@@ -78,7 +79,7 @@ public class ClasseController {
 
     @Operation(summary = "Récupérer les classes suivies par un professeur (via ses ressources)")
     @GetMapping("/classes/prof/{idProf}")
-    public List<Classe> getClassesByProf(@PathVariable Integer idProf) {
+    public List<ClasseDTO> getClassesByProf(@PathVariable Integer idProf) {
         return classeService.getClassesByProf(idProf);
     }
 }

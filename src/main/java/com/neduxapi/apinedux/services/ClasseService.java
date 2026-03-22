@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.services;
 
+import com.neduxapi.apinedux.dto.ClasseDTO;
 import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Classe;
 import com.neduxapi.apinedux.entities.Ressources;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ClasseService {
@@ -68,7 +70,11 @@ public class ClasseService {
         classeRepository.save(classe);
     }
 
-    public List<Classe> getClassesByProf(Integer idProf) {
-        return classeRepository.findClassesByProfId(idProf);
+    public List<ClasseDTO> getClassesByProf(Integer idProf) {
+        List<Classe> classes = classeRepository.findClassesByProfId(idProf);
+
+        return classes.stream()
+                .map(c -> new ClasseDTO(c.getIdClasse(), c.getNomClasse(), c.getNiveau()))
+                .collect(Collectors.toList());
     }
 }

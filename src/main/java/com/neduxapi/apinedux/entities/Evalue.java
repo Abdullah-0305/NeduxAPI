@@ -11,17 +11,9 @@ import java.time.LocalDate;
 public class Evalue {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer idEvalue;
+    private Integer idEvalue; // Correspond à idNote dans ton front
 
-    private String appreciation;
-    private Double note;
-    private Double coefficient; // Coeff spécifique si besoin (souvent hérité de Notes)
-    private LocalDate dateEvaluation;
-    private Integer semestre;
-
-    @ManyToOne
-    @JoinColumn(name = "id_ressources")
-    private Ressources ressource;
+    private Double note;      // "valeur" (peut être null si pas saisie)
 
     @ManyToOne
     @JoinColumn(name = "id_etudiant")
@@ -29,5 +21,5 @@ public class Evalue {
 
     @ManyToOne
     @JoinColumn(name = "id_note_generale")
-    private Notes notesGenerale;
+    private Notes notesGenerale; // Lien vers le contrôle (idControle)
 }

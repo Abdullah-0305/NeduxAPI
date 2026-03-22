@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.DocumentDTO;
 import com.neduxapi.apinedux.dto.EtudiantDTO;
 import com.neduxapi.apinedux.entities.*;
 import com.neduxapi.apinedux.repositories.DocumentEtudiantRepository;
@@ -71,10 +72,21 @@ public class EtudiantController {
         }
     }
 
-    @Operation(summary = "Récupérer la liste des documents d'un étudiant")
     @GetMapping("/{id}/documents")
-    public ResponseEntity<List<DocumentEtudiant>> getDocuments(@PathVariable Integer id) {
-        return ResponseEntity.ok(documentRepository.findByEtudiant_IdUtilisateur(id));
+    public ResponseEntity<List<DocumentDTO>> getDocuments(@PathVariable Integer id) {
+        List<DocumentEtudiant> docs = documentRepository.findByEtudiant_IdUtilisateur(id);
+
+        List<DocumentDTO> dtos = docs.stream().map(doc -> {
+            DocumentDTO dto = new DocumentDTO();
+            dto.setIdDocument(doc.getIdDocument());
+            dto.setNomOriginal(doc.getNomOriginal());
+            dto.setNomStockage(doc.getNomStockage());
+            dto.setTypeDocument(doc.getTypeDocument());
+            dto.setDateDepot(doc.getDateDepot().toString());
+            return dto;
+        }).toList();
+
+        return ResponseEntity.ok(dtos);
     }
 
     @Operation(summary = "Supprimer un document")

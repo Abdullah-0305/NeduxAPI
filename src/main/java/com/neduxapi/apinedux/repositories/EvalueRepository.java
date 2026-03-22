@@ -8,6 +8,6 @@ import java.util.List;
 
 @Repository
 public interface EvalueRepository extends JpaRepository<Evalue, Integer> {
-    // Pour le bulletin mobile : toutes les notes d'un élève pour un semestre
-    List<Evalue> findByEtudiant_IdUtilisateurAndSemestre(Integer idEtudiant, Integer semestre);
+    // Récupérer les NoteItem d'un contrôle
+    List<Evalue> findByNotesGenerale_IdNote(Integer idNote);
 }

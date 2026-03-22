@@ -12,4 +12,6 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Integer> {
     List<Etudiant> findByClasse_Etablissement_IdEtablissement(Integer idEtablissement);
 
     List<Etudiant> findByClasse_IdClasseAndClasse_Etablissement_IdEtablissement(Integer idClasse, Integer idEtablissement);
+
+    List<Etudiant> findByClasse_IdClasse(Integer idClasse);
 }
