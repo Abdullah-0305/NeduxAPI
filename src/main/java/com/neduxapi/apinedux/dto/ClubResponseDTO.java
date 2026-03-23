@@ -13,7 +13,7 @@ public class ClubResponseDTO {
     private String description;
     private String schedule;
     private String location;
-    private String responsable;
+    private String responsable; // Contiendra "Prénom Nom"
     private String iconName;
     private String gradientStart;
     private String gradientEnd;

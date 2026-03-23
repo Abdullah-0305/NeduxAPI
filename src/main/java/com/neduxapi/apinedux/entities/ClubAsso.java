@@ -20,16 +20,17 @@ public class ClubAsso {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private String responsable; // Nom/ID du Manager
+    // CHANGEMENT ICI : Liaison avec l'entité Etudiant
+    @ManyToOne
+    @JoinColumn(name = "id_responsable")
+    private Etudiant responsable;
 
-    private String schedule;    // Emploi du temps (ex: "Lundi 18h")
-    private String location;    // Lieu (ex: "Salle B202")
+    private String schedule;
+    private String location;
+    private String iconName;
+    private String gradientStart;
+    private String gradientEnd;
 
-    private String iconName;     // Nom de l'icône Material
-    private String gradientStart; // Code Couleur Hex (ex: "#FF0000")
-    private String gradientEnd;   // Code Couleur Hex
-
-    // Valeurs : APPROVED, PENDING, REJECTED
     private String approvalStatus = "PENDING";
 
     @Column(columnDefinition = "TEXT")

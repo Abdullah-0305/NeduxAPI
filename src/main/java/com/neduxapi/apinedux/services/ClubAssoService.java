@@ -2,7 +2,9 @@ package com.neduxapi.apinedux.services;
 
 import com.neduxapi.apinedux.dto.ClubResponseDTO;
 import com.neduxapi.apinedux.entities.ClubAsso;
+import com.neduxapi.apinedux.entities.Etudiant;
 import com.neduxapi.apinedux.repositories.ClubAssoRepository;
+import com.neduxapi.apinedux.repositories.EtudiantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,8 +18,18 @@ public class ClubAssoService {
     @Autowired
     private ClubAssoRepository clubAssoRepository;
 
+    @Autowired
+    private EtudiantRepository etudiantRepository;
+
     public List<ClubResponseDTO> findByEtablissement(Integer idEtab) {
         return clubAssoRepository.findByEtablissement_IdEtablissement(idEtab)
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<ClubResponseDTO> findByEtablissementAndStatus(Integer idEtab, String status) {
+        return clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, status.toUpperCase())
                 .stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
@@ -35,47 +47,45 @@ public class ClubAssoService {
     public ClubResponseDTO updateApproval(Integer id, String status, String reason) {
         ClubAsso club = clubAssoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Club introuvable"));
-
         club.setApprovalStatus(status);
-
-        // Si c'est un refus, on enregistre la raison du refus
         if ("REJECTED".equalsIgnoreCase(status)) {
             club.setReasonRejection(reason);
         } else {
-            club.setReasonRejection(null); // On nettoie si c'est validé
+            club.setReasonRejection(null);
         }
-
         return mapToDTO(clubAssoRepository.save(club));
     }
 
-    public ClubAsso save(ClubAsso clubAsso) {
-        return clubAssoRepository.save(clubAsso);
-    }
-
-    public void deleteById(Integer id) {
-        clubAssoRepository.deleteById(id);
+    // Sauvegarde avec liaison de l'étudiant responsable
+    @Transactional
+    public ClubResponseDTO saveWithResponsable(ClubAsso club, Integer idResponsable) {
+        Etudiant etu = etudiantRepository.findById(idResponsable)
+                .orElseThrow(() -> new RuntimeException("Étudiant responsable introuvable"));
+        club.setResponsable(etu);
+        return mapToDTO(clubAssoRepository.save(club));
     }
 
     public ClubAsso findById(Integer id) {
         return clubAssoRepository.findById(id).orElse(null);
     }
 
-    public List<ClubResponseDTO> findByEtablissementAndStatus(Integer idEtab, String status) {
-        // On passe le statut en majuscules pour éviter les erreurs de saisie (approved -> APPROVED)
-        return clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, status.toUpperCase())
-                .stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
+    public void deleteById(Integer id) {
+        clubAssoRepository.deleteById(id);
     }
 
     public ClubResponseDTO mapToDTO(ClubAsso club) {
+        String nomResponsable = "Inconnu";
+        if (club.getResponsable() != null) {
+            nomResponsable = club.getResponsable().getPrenom() + " " + club.getResponsable().getNom();
+        }
+
         return new ClubResponseDTO(
                 club.getIdClub(),
                 club.getNomClub(),
                 club.getDescription(),
                 club.getSchedule(),
                 club.getLocation(),
-                club.getResponsable(),
+                nomResponsable,
                 club.getIconName(),
                 club.getGradientStart() != null ? club.getGradientStart() : "#787F8C",
                 club.getGradientEnd() != null ? club.getGradientEnd() : "#3F444C",
