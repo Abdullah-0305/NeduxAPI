@@ -136,18 +136,16 @@ public class ClubAssoService {
         List<ClubAsso> allApproved = clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, "APPROVED");
 
         if ("my-clubs".equalsIgnoreCase(filter)) {
-            // Un club est "à moi" si je suis membre OU si j'en suis le responsable
             return allApproved.stream()
-                    .filter(c -> c.getResponsable().getIdUtilisateur().equals(idEtudiant) ||
+                    .filter(c -> (c.getResponsable() != null && c.getResponsable().getIdUtilisateur().equals(idEtudiant)) ||
                             c.getMembres().stream().anyMatch(m -> m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
                     .map(this::mapToDTO)
                     .collect(Collectors.toList());
         }
 
         if ("discover".equalsIgnoreCase(filter)) {
-            // Un club est à "découvrir" si je ne suis PAS responsable ET que je ne suis PAS membre
             return allApproved.stream()
-                    .filter(c -> !c.getResponsable().getIdUtilisateur().equals(idEtudiant) &&
+                    .filter(c -> (c.getResponsable() == null || !c.getResponsable().getIdUtilisateur().equals(idEtudiant)) &&
                             c.getMembres().stream().noneMatch(m -> m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
                     .map(this::mapToDTO)
                     .collect(Collectors.toList());
