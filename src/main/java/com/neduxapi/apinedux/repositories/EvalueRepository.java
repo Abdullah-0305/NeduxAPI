@@ -8,6 +8,4 @@ import java.util.List;
 
 @Repository
 public interface EvalueRepository extends JpaRepository<Evalue, Integer> {
-    // Récupérer les NoteItem d'un contrôle
-    List<Evalue> findByNotesGenerale_IdNote(Integer idNote);
-}
+    List<Evalue> findByEtudiant_IdUtilisateur(Integer idEtudiant);}

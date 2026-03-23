@@ -2,6 +2,7 @@ package com.neduxapi.apinedux.controller;
 
 import com.neduxapi.apinedux.dto.ControleItemDTO;
 import com.neduxapi.apinedux.dto.NoteItemDTO;
+import com.neduxapi.apinedux.dto.StudentSubjectGradesDTO;
 import com.neduxapi.apinedux.services.NotesService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
@@ -63,5 +64,10 @@ public class NotesController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
+    }
+
+    @GetMapping("/student/{idEtudiant}/releve")
+    public ResponseEntity<List<StudentSubjectGradesDTO>> getStudentReleve(@PathVariable Integer idEtudiant) {
+        return ResponseEntity.ok(notesService.getGradesForStudent(idEtudiant));
     }
 }
