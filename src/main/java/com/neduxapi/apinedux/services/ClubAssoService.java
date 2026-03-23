@@ -2,6 +2,7 @@ package com.neduxapi.apinedux.services;
 
 import com.neduxapi.apinedux.dto.ClubProposalDTO;
 import com.neduxapi.apinedux.dto.ClubResponseDTO;
+import com.neduxapi.apinedux.dto.MemberDTO;
 import com.neduxapi.apinedux.entities.ClubAsso;
 import com.neduxapi.apinedux.entities.Etudiant;
 import com.neduxapi.apinedux.repositories.ClubAssoRepository;
@@ -80,6 +81,23 @@ public class ClubAssoService {
             nomResponsable = club.getResponsable().getPrenom() + " " + club.getResponsable().getNom();
         }
 
+        // --- MAPPING DES MEMBRES ---
+        List<MemberDTO> membresDTO = null;
+        if (club.getMembres() != null) {
+            membresDTO = club.getMembres().stream()
+                    .filter(m -> "VALIDE".equals(m.getStatut())) // On ne prend que les membres acceptés
+                    .map(m -> new MemberDTO(
+                            m.getId(),
+                            m.getEtudiant().getIdUtilisateur(),
+                            m.getEtudiant().getNom(),
+                            m.getEtudiant().getPrenom(),
+                            m.getEtudiant().getMail(),
+                            m.getRole(),
+                            m.getDateAdhesion().toString(),
+                            m.getStatut()
+                    )).collect(Collectors.toList());
+        }
+
         return new ClubResponseDTO(
                 club.getIdClub(),
                 club.getNomClub(),
@@ -93,7 +111,8 @@ public class ClubAssoService {
                 club.getApprovalStatus(),
                 club.getMotivation(),
                 club.getReasonRejection(),
-                Boolean.TRUE.equals(club.getEstPublic())
+                Boolean.TRUE.equals(club.getEstPublic()),
+                membresDTO // On passe la liste ici
         );
     }
 
