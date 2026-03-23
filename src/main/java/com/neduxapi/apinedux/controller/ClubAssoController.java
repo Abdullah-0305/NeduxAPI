@@ -91,4 +91,20 @@ public class ClubAssoController {
         if (club == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(clubAssoService.mapToDTO(club));
     }
+
+    @Operation(summary = "Mise à jour des infos du club par le responsable (Description, Horaire, Lieu)")
+    @PutMapping("/{idClub}/details")
+    public ResponseEntity<ClubResponseDTO> updateDetails(
+            @PathVariable Integer idClub,
+            @RequestParam Integer idUser, // L'ID de celui qui tente de modifier
+            @RequestBody ClubAsso clubDetails) {
+
+        try {
+            ClubResponseDTO updated = clubAssoService.updateClubDetails(idClub, idUser, clubDetails);
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            // Renvoie une 403 Forbidden si ce n'est pas le bon responsable
+            return ResponseEntity.status(403).build();
+        }
+    }
 }

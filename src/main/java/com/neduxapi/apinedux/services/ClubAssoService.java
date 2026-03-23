@@ -136,4 +136,25 @@ public class ClubAssoService {
 
         return allApproved.stream().map(this::mapToDTO).collect(Collectors.toList());
     }
+
+    @Transactional
+    public ClubResponseDTO updateClubDetails(Integer idClub, Integer idResponsable, ClubAsso details) {
+        ClubAsso club = clubAssoRepository.findById(idClub)
+                .orElseThrow(() -> new RuntimeException("Club introuvable"));
+
+        // Sécurité : Vérifier que c'est bien le responsable qui fait la modif
+        if (!club.getResponsable().getIdUtilisateur().equals(idResponsable)) {
+            throw new RuntimeException("Action non autorisée : Vous n'êtes pas le responsable de ce club.");
+        }
+
+        // Mise à jour des champs autorisés
+        if (details.getDescription() != null) club.setDescription(details.getDescription());
+        if (details.getSchedule() != null) club.setSchedule(details.getSchedule());
+        if (details.getLocation() != null) club.setLocation(details.getLocation());
+
+        // Optionnel : permettre aussi de changer l'icône ou les couleurs ?
+        if (details.getIconName() != null) club.setIconName(details.getIconName());
+
+        return mapToDTO(clubAssoRepository.save(club));
+    }
 }
