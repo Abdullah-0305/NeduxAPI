@@ -77,23 +77,25 @@ SELECT
     (FLOOR(1 + (RAND() * 5))), (FLOOR(1 + (RAND() * 5))), 5, (FLOOR(1 + (RAND() * 4)))
 FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t2, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t3, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 8) t4;
 
--- 6. CLUBS ET ASSOCIATIONS (15 clubs)
-INSERT INTO nedux.club_asso (nom_club, description, responsable, image_path, est_public, id_etablissement, approval_status) VALUES
-                                                                                                               ('BDE Nedux', 'Bureau des étudiants pour l''organisation d''événements.', 'Abdullah Tagari', 'imgClubs/bde.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Nedux Gaming', 'Club E-Sport et jeux de société.', 'Imran Arif', 'imgClubs/gaming.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Cyber Security Club', 'Ateliers de hacking éthique et CTF.', 'Enzo Jacques', 'imgClubs/cyber.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Eco Nedux', 'Association pour le développement durable.', 'Sophie Martin', 'imgClubs/eco.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Nedux Sport', 'Club omnisport (Foot, Basket, Running).', 'Seraphin Outrebon', 'imgClubs/sport.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Robotique Club', 'Conception et programmation de robots.', 'Jean Dupond', 'imgClubs/robot.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Photo & Vidéo', 'Couverture média des événements.', 'Thomas Durand', 'imgClubs/photo.png', 0, 1, 'APPROVED'),
-                                                                                                               ('Club Échecs', 'Tournois hebdomadaires.', 'Lucas Bernard', 'imgClubs/chess.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Journal de l''École', 'Rédaction de la gazette mensuelle.', 'Admin Nedux', 'imgClubs/news.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Musique Nedux', 'Répétitions et concerts.', 'Enzo Jacques', 'imgClubs/music.png', 0, 1, 'APPROVED'),
-                                                                                                               ('Club Cuisine', 'Ateliers gastronomiques.', 'Mme Cuisine', 'imgClubs/cook.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Nedux Dev', 'Hackathons et projets open-source.', 'Abdullah Tagari', 'imgClubs/dev.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Astro Nedux', 'Observation du ciel et sorties.', 'Imran Arif', 'imgClubs/astro.png', 1, 1, 'APPROVED'),
-                                                                                                               ('Jeu de Rôle', 'Sessions hebdomadaires.', 'MJ Nedux', 'imgClubs/rpg.png', 1, 1, 'PENDING'),
-                                                                                                               ('BDS', 'Bureau des sports.', 'Coach Sport', 'imgClubs/bds.png', 1, 1, 'PENDING');
+-- 6. CLUBS ET ASSOCIATIONS (15 clubs mis à jour)
+INSERT INTO nedux.club_asso
+(nom_club, description, id_responsable, schedule, location, icon_name, gradient_start, gradient_end, est_public, id_etablissement, approval_status, motivation, reason_rejection)
+VALUES
+    ('BDE Nedux', 'Bureau des étudiants pour l''organisation d''événements.', 6, 'Lundi 12h-14h', 'Foyer Étudiant', 'account-group', '#6A11CB', '#2575FC', 1, 1, 'APPROVED', 'Fédérer les étudiants de l''école.', NULL),
+    ('Nedux Gaming', 'Club E-Sport et jeux de société.', 70, 'Mercredi 17h-20h', 'Salle de repos', 'controller-classic', '#FF5F6D', '#FFC371', 1, 1, 'APPROVED', 'Créer une communauté de joueurs.', NULL),
+    ('Cyber Security Club', 'Ateliers de hacking éthique et CTF.', 71, 'Mardi 18h', 'Labo Réseaux', 'shield-lock', '#232526', '#414345', 1, 1, 'APPROVED', 'Former aux enjeux de la cybersécurité.', NULL),
+    ('Eco Nedux', 'Association pour le développement durable.', 72, 'Jeudi 13h', 'Jardin intérieur', 'leaf', '#11998e', '#38ef7d', 1, 1, 'APPROVED', 'Sensibiliser à l''écologie.', NULL),
+    ('Nedux Sport', 'Club omnisport (Foot, Basket, Running).', 73, 'Lundi & Jeudi 18h', 'Gymnase municipal', 'run', '#f85032', '#e73827', 1, 1, 'APPROVED', 'Promouvoir la santé par le sport.', NULL),
+    ('Robotique Club', 'Conception et programmation de robots.', 76, 'Samedi 10h', 'Atelier FabLab', 'robot', '#1e3c72', '#2a5298', 1, 1, 'APPROVED', 'Développer des projets technologiques.', NULL),
+    ('Photo & Vidéo', 'Couverture média des événements.', 71, 'Sur événement', 'Studio Média', 'camera', '#DA4453', '#89216B', 0, 1, 'APPROVED', 'Capturer les moments forts de l''école.', NULL),
+    ('Club Échecs', 'Tournois hebdomadaires.', 74, 'Mardi 12h30', 'Bibliothèque', 'chess-pawn', '#485563', '#29323c', 1, 1, 'APPROVED', 'Développer la stratégie et le calme.', NULL),
+    ('Journal de l''École', 'Rédaction de la gazette mensuelle.', 73, 'Vendredi 16h', 'Salle de rédaction', 'newspaper-variant', '#000428', '#004e92', 1, 1, 'APPROVED', 'Informer les étudiants.', NULL),
+    ('Musique Nedux', 'Répétitions et concerts.', 8, 'Jeudi 19h', 'Sous-sol insonorisé', 'music', '#833ab4', '#fd1d1d', 0, 1, 'APPROVED', 'Partager notre passion pour la musique.', NULL),
+    ('Club Cuisine', 'Ateliers gastronomiques.', 9, 'Mercredi 14h', 'Cuisine pédagogique', 'silverware-fork-knife', '#F2994A', '#F2C94C', 1, 1, 'APPROVED', 'Apprendre à cuisiner sainement.', NULL),
+    ('Nedux Dev', 'Hackathons et projets open-source.', 6, 'Mardi 18h', 'Salle Info 4', 'code-braces', '#0F2027', '#2C5364', 1, 1, 'APPROVED', 'Coder des projets utiles.', NULL),
+    ('Astro Nedux', 'Observation du ciel et sorties.', 6, 'Nuit (selon météo)', 'Toit terrasse', 'telescope', '#2c3e50', '#000000', 1, 1, 'APPROVED', 'Observer les étoiles.', NULL),
+    ('Jeu de Rôle', 'Sessions hebdomadaires.', 11, 'Vendredi 18h', 'Salle B02', 'dice-d20', '#642B73', '#C6426E', 1, 1, 'PENDING', 'S''évader dans des mondes imaginaires.', NULL),
+    ('BDS', 'Bureau des sports.', 6, 'Quotidien', 'Bureau 001', 'trophy', '#ed213a', '#93291e', 1, 1, 'PENDING', 'Organiser les compétitions inter-écoles.', NULL);
 
 -- Inscriptions automatiques (Chaque club reçoit 20 membres aléatoires)
 INSERT INTO nedux.compose (id_club, id_etudiant, role, date_adhesion, statut)

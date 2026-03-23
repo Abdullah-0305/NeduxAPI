@@ -11,4 +11,6 @@ public interface ClubAssoRepository extends JpaRepository<ClubAsso, Integer> {
 
     // Alternative : Si tu veux TOUS les clubs d'un établissement (pour l'admin)
     List<ClubAsso> findByEtablissement_IdEtablissement(Integer idEtab);
+
+    List<ClubAsso> findByResponsable_IdUtilisateur(Integer idResponsable);
 }

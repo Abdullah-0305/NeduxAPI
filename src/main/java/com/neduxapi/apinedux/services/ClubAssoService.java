@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.services;
 
+import com.neduxapi.apinedux.dto.ClubProposalDTO;
 import com.neduxapi.apinedux.dto.ClubResponseDTO;
 import com.neduxapi.apinedux.entities.ClubAsso;
 import com.neduxapi.apinedux.entities.Etudiant;
@@ -94,5 +95,45 @@ public class ClubAssoService {
                 club.getReasonRejection(),
                 Boolean.TRUE.equals(club.getEstPublic())
         );
+    }
+
+    // --- RÉCUPÉRATION POUR L'ÉTUDIANT ---
+
+    public List<ClubProposalDTO> getMyProposals(Integer idEtudiant) {
+        // On cherche les clubs où cet étudiant est le responsable (créateur)
+        return clubAssoRepository.findByResponsable_IdUtilisateur(idEtudiant)
+                .stream()
+                .map(c -> new ClubProposalDTO(
+                        c.getIdClub(),
+                        c.getNomClub(),
+                        c.getIconName(),
+                        c.getApprovalStatus(),
+                        c.getReasonRejection(),
+                        "Récent" // Tu peux ajouter un champ date dans l'entité si besoin
+                )).collect(Collectors.toList());
+    }
+
+    public List<ClubResponseDTO> getClubsByFilter(Integer idEtudiant, Integer idEtab, String filter) {
+        List<ClubAsso> allApproved = clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, "APPROVED");
+
+        if ("my-clubs".equalsIgnoreCase(filter)) {
+            // Filtre les clubs où l'étudiant est membre (via la table Compose)
+            return allApproved.stream()
+                    .filter(c -> c.getMembres().stream()
+                            .anyMatch(m -> m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
+                    .map(this::mapToDTO)
+                    .collect(Collectors.toList());
+        }
+
+        if ("discover".equalsIgnoreCase(filter)) {
+            // Filtre les clubs où l'étudiant n'est PAS encore membre
+            return allApproved.stream()
+                    .filter(c -> c.getMembres().stream()
+                            .noneMatch(m -> m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
+                    .map(this::mapToDTO)
+                    .collect(Collectors.toList());
+        }
+
+        return allApproved.stream().map(this::mapToDTO).collect(Collectors.toList());
     }
 }

@@ -1,5 +1,6 @@
 package com.neduxapi.apinedux.controller;
 
+import com.neduxapi.apinedux.dto.ClubProposalDTO;
 import com.neduxapi.apinedux.dto.ClubResponseDTO;
 import com.neduxapi.apinedux.entities.ClubAsso;
 import com.neduxapi.apinedux.entities.Etablissement;
@@ -66,5 +67,28 @@ public class ClubAssoController {
         if (clubAssoService.findById(id) == null) return ResponseEntity.notFound().build();
         clubAssoService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Récupérer mes demandes de création de club")
+    @GetMapping("/proposals/my-proposals")
+    public ResponseEntity<List<ClubProposalDTO>> getMyProposals(@RequestParam Integer idUser) {
+        return ResponseEntity.ok(clubAssoService.getMyProposals(idUser));
+    }
+
+    @Operation(summary = "Annuaire des clubs avec filtre (my-clubs ou discover)")
+    @GetMapping("/etudiant/annuaire")
+    public ResponseEntity<List<ClubResponseDTO>> getAnnuaire(
+            @RequestParam Integer idLogue,
+            @RequestParam Integer idEtab,
+            @RequestParam(required = false) String filter) {
+        return ResponseEntity.ok(clubAssoService.getClubsByFilter(idLogue, idEtab, filter));
+    }
+
+    @Operation(summary = "Détails complets d'un club")
+    @GetMapping("/{idClub}/dashboard")
+    public ResponseEntity<ClubResponseDTO> getClubDashboard(@PathVariable Integer idClub) {
+        ClubAsso club = clubAssoService.findById(idClub);
+        if (club == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(clubAssoService.mapToDTO(club));
     }
 }
