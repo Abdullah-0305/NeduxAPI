@@ -35,8 +35,8 @@ INSERT INTO nedux.salle (numero_salle, type_salle, capacite) VALUES
 INSERT INTO nedux.classes (id_classe, nom_classe, niveau, id_etablissement, id_annee) VALUES
                                                                                           (1, 'BTS SIO 1', 'Bac+1', 1, 1), (2, 'BTS SIO 2', 'Bac+2', 1, 1), (3, 'BUT INFO 1', 'Bac+1', 1, 1), (4, 'MASTER', 'Bac+5', 1, 1);
 
-INSERT INTO nedux.ressources (id_ressources, titre, coefficient, id_etablissement) VALUES
-                                                                                       (1, 'Maths', 3.0, 1), (2, 'Algo', 4.0, 1), (3, 'Réseaux', 4.0, 1), (4, 'SQL', 3.0, 1), (5, 'Web', 5.0, 1);
+INSERT INTO nedux.ressources (id_ressources, titre, id_etablissement) VALUES
+                                                                                       (1, 'Maths', 1), (2, 'Algo', 1), (3, 'Réseaux', 1), (4, 'SQL', 1), (5, 'Web', 1);
 
 -- 3. INSERTIONS DES COMPTES "TESTS" (IDs 1 à 6 bloqués manuellement)
 INSERT INTO nedux.utilisateur (id_utilisateur, nom, prenom, mail, nom_utilisateur, mot_de_passe, id_etablissement, type_utilisateur) VALUES
