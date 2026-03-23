@@ -14,16 +14,31 @@ public class ClubAsso {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idClub;
 
+    @Column(nullable = false)
     private String nomClub;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    private String responsable; // Le nom du Manager (Manager dans le C#)
+    private String responsable; // Nom/ID du Manager
 
-    private String imagePath; // URL de l'image du club
+    private String schedule;    // Emploi du temps (ex: "Lundi 18h")
+    private String location;    // Lieu (ex: "Salle B202")
 
-    private Boolean estPublic = true; // Map vers IsPublic (estPublic dans le JSON)
+    private String iconName;     // Nom de l'icône Material
+    private String gradientStart; // Code Couleur Hex (ex: "#FF0000")
+    private String gradientEnd;   // Code Couleur Hex
+
+    // Valeurs : APPROVED, PENDING, REJECTED
+    private String approvalStatus = "PENDING";
+
+    @Column(columnDefinition = "TEXT")
+    private String motivation;
+
+    @Column(columnDefinition = "TEXT")
+    private String reasonRejection;
+
+    private Boolean estPublic = true;
 
     @ManyToOne
     @JoinColumn(name = "id_etablissement")

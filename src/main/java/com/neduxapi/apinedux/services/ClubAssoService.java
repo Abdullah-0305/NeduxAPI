@@ -27,8 +27,24 @@ public class ClubAssoService {
     public ClubResponseDTO changeVisibility(Integer id, boolean status) {
         ClubAsso club = clubAssoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Club introuvable"));
+        club.setEstPublic(status);
+        return mapToDTO(clubAssoRepository.save(club));
+    }
 
-        club.setEstPublic(status); // On force la valeur envoyée par le WPF
+    @Transactional
+    public ClubResponseDTO updateApproval(Integer id, String status, String reason) {
+        ClubAsso club = clubAssoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Club introuvable"));
+
+        club.setApprovalStatus(status);
+
+        // Si c'est un refus, on enregistre la raison du refus
+        if ("REJECTED".equalsIgnoreCase(status)) {
+            club.setReasonRejection(reason);
+        } else {
+            club.setReasonRejection(null); // On nettoie si c'est validé
+        }
+
         return mapToDTO(clubAssoRepository.save(club));
     }
 
@@ -44,25 +60,28 @@ public class ClubAssoService {
         return clubAssoRepository.findById(id).orElse(null);
     }
 
-    private ClubResponseDTO mapToDTO(ClubAsso club) {
-        // 1. On définit la base de l'URL de ton serveur
-        String baseUrl = "http://localhost:8080/imgClubs/";
+    public List<ClubResponseDTO> findByEtablissementAndStatus(Integer idEtab, String status) {
+        // On passe le statut en majuscules pour éviter les erreurs de saisie (approved -> APPROVED)
+        return clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, status.toUpperCase())
+                .stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
 
-        // 2. On gère l'image : si le champ est vide en base, on met une image par défaut
-        String fileName = (club.getImagePath() != null && !club.getImagePath().isEmpty())
-                ? club.getImagePath()
-                : "default_club.png";
-
-        // 3. On construit l'URL complète
-        String fullImagePath = baseUrl + fileName;
-
+    public ClubResponseDTO mapToDTO(ClubAsso club) {
         return new ClubResponseDTO(
                 club.getIdClub(),
                 club.getNomClub(),
                 club.getDescription(),
+                club.getSchedule(),
+                club.getLocation(),
                 club.getResponsable(),
-                fullImagePath, // C'est cette URL que le WPF va binder
-                // Sécurité anti-Null pour le boolean
+                club.getIconName(),
+                club.getGradientStart() != null ? club.getGradientStart() : "#787F8C",
+                club.getGradientEnd() != null ? club.getGradientEnd() : "#3F444C",
+                club.getApprovalStatus(),
+                club.getMotivation(),
+                club.getReasonRejection(),
                 Boolean.TRUE.equals(club.getEstPublic())
         );
     }

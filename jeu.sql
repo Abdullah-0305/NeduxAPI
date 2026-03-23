@@ -78,22 +78,22 @@ SELECT
 FROM (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t1, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t2, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 5) t3, (SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 UNION SELECT 8) t4;
 
 -- 6. CLUBS ET ASSOCIATIONS (15 clubs)
-INSERT INTO nedux.club_asso (nom_club, description, responsable, image_path, est_public, id_etablissement) VALUES
-                                                                                                               ('BDE Nedux', 'Bureau des étudiants pour l''organisation d''événements.', 'Abdullah Tagari', 'imgClubs/bde.png', 1, 1),
-                                                                                                               ('Nedux Gaming', 'Club E-Sport et jeux de société.', 'Imran Arif', 'imgClubs/gaming.png', 1, 1),
-                                                                                                               ('Cyber Security Club', 'Ateliers de hacking éthique et CTF.', 'Enzo Jacques', 'imgClubs/cyber.png', 1, 1),
-                                                                                                               ('Eco Nedux', 'Association pour le développement durable.', 'Sophie Martin', 'imgClubs/eco.png', 1, 1),
-                                                                                                               ('Nedux Sport', 'Club omnisport (Foot, Basket, Running).', 'Seraphin Outrebon', 'imgClubs/sport.png', 1, 1),
-                                                                                                               ('Robotique Club', 'Conception et programmation de robots.', 'Jean Dupond', 'imgClubs/robot.png', 1, 1),
-                                                                                                               ('Photo & Vidéo', 'Couverture média des événements.', 'Thomas Durand', 'imgClubs/photo.png', 0, 1),
-                                                                                                               ('Club Échecs', 'Tournois hebdomadaires.', 'Lucas Bernard', 'imgClubs/chess.png', 1, 1),
-                                                                                                               ('Journal de l''École', 'Rédaction de la gazette mensuelle.', 'Admin Nedux', 'imgClubs/news.png', 1, 1),
-                                                                                                               ('Musique Nedux', 'Répétitions et concerts.', 'Enzo Jacques', 'imgClubs/music.png', 0, 1),
-                                                                                                               ('Club Cuisine', 'Ateliers gastronomiques.', 'Mme Cuisine', 'imgClubs/cook.png', 1, 1),
-                                                                                                               ('Nedux Dev', 'Hackathons et projets open-source.', 'Abdullah Tagari', 'imgClubs/dev.png', 1, 1),
-                                                                                                               ('Astro Nedux', 'Observation du ciel et sorties.', 'Imran Arif', 'imgClubs/astro.png', 1, 1),
-                                                                                                               ('Jeu de Rôle', 'Sessions hebdomadaires.', 'MJ Nedux', 'imgClubs/rpg.png', 1, 1),
-                                                                                                               ('BDS', 'Bureau des sports.', 'Coach Sport', 'imgClubs/bds.png', 1, 1);
+INSERT INTO nedux.club_asso (nom_club, description, responsable, image_path, est_public, id_etablissement, approval_status) VALUES
+                                                                                                               ('BDE Nedux', 'Bureau des étudiants pour l''organisation d''événements.', 'Abdullah Tagari', 'imgClubs/bde.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Nedux Gaming', 'Club E-Sport et jeux de société.', 'Imran Arif', 'imgClubs/gaming.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Cyber Security Club', 'Ateliers de hacking éthique et CTF.', 'Enzo Jacques', 'imgClubs/cyber.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Eco Nedux', 'Association pour le développement durable.', 'Sophie Martin', 'imgClubs/eco.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Nedux Sport', 'Club omnisport (Foot, Basket, Running).', 'Seraphin Outrebon', 'imgClubs/sport.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Robotique Club', 'Conception et programmation de robots.', 'Jean Dupond', 'imgClubs/robot.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Photo & Vidéo', 'Couverture média des événements.', 'Thomas Durand', 'imgClubs/photo.png', 0, 1, 'APPROVED'),
+                                                                                                               ('Club Échecs', 'Tournois hebdomadaires.', 'Lucas Bernard', 'imgClubs/chess.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Journal de l''École', 'Rédaction de la gazette mensuelle.', 'Admin Nedux', 'imgClubs/news.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Musique Nedux', 'Répétitions et concerts.', 'Enzo Jacques', 'imgClubs/music.png', 0, 1, 'APPROVED'),
+                                                                                                               ('Club Cuisine', 'Ateliers gastronomiques.', 'Mme Cuisine', 'imgClubs/cook.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Nedux Dev', 'Hackathons et projets open-source.', 'Abdullah Tagari', 'imgClubs/dev.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Astro Nedux', 'Observation du ciel et sorties.', 'Imran Arif', 'imgClubs/astro.png', 1, 1, 'APPROVED'),
+                                                                                                               ('Jeu de Rôle', 'Sessions hebdomadaires.', 'MJ Nedux', 'imgClubs/rpg.png', 1, 1, 'PENDING'),
+                                                                                                               ('BDS', 'Bureau des sports.', 'Coach Sport', 'imgClubs/bds.png', 1, 1, 'PENDING');
 
 -- Inscriptions automatiques (Chaque club reçoit 20 membres aléatoires)
 INSERT INTO nedux.compose (id_club, id_etudiant, role, date_adhesion, statut)

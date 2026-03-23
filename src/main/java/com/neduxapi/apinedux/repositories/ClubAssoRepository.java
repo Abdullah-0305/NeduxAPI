@@ -7,5 +7,8 @@ import java.util.List;
 
 @Repository
 public interface ClubAssoRepository extends JpaRepository<ClubAsso, Integer> {
-    List<ClubAsso> findByEtablissement_IdEtablissement(Integer idEtablissement);
+    List<ClubAsso> findByEtablissement_IdEtablissementAndApprovalStatus(Integer idEtab, String status);
+
+    // Alternative : Si tu veux TOUS les clubs d'un établissement (pour l'admin)
+    List<ClubAsso> findByEtablissement_IdEtablissement(Integer idEtab);
 }

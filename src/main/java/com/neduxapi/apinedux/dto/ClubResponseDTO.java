@@ -5,13 +5,20 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class ClubResponseDTO {
     private Integer idClub;
     private String nom;
     private String description;
+    private String schedule;
+    private String location;
     private String responsable;
-    private String imagePath;
-    private boolean estPublic;
+    private String iconName;
+    private String gradientStart;
+    private String gradientEnd;
+    private String approvalStatus;
+    private String motivation;
+    private String reasonRejection;
+    private Boolean estPublic;
 }
