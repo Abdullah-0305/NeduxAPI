@@ -218,6 +218,7 @@ public class NotesService {
         dto.setManual(false); // Par défaut comme demandé
         dto.setNomEvaluation(controle.getNomDevoir());
         dto.setDateEvaluation(controle.getDateSaisie().format(formatter));
+        dto.setAppreciation(controle.getAppreciation());
 
         if (!valeursNotes.isEmpty()) {
             // Calcul Moyenne

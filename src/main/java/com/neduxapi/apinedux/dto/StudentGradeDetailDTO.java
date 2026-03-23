@@ -14,4 +14,5 @@ public class StudentGradeDetailDTO {
     private Double moyenneClasse;
     private Double noteMin;
     private Double noteMax;
+    private String appreciation;
 }
