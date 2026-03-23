@@ -44,6 +44,13 @@ public class EtudiantService {
                     e.getClasse().getNiveau()
             ));
         }
+
+        if (e.getAbsences() != null) {
+            dto.setNombresAbsences(e.getAbsences().size());
+        } else {
+            dto.setNombresAbsences(0);
+        }
+
         return dto;
     }
 

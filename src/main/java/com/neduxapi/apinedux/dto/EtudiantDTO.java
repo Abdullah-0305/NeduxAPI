@@ -15,6 +15,7 @@ public class EtudiantDTO {
     private String adresse;
     private Integer idClasse;
     private String nomClasse;
+    private Integer nombresAbsences;
 
     // On envoie l'objet classe complet (DTO) au lieu de simples strings
     private ClasseDTO classe;
