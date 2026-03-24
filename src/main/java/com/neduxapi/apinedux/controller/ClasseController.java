@@ -78,4 +78,10 @@ public class ClasseController {
         classeService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+
+    @Operation(summary = "Récupérer les classes d'un prof filtrées par une matière spécifique")
+    @GetMapping("/classes/prof/{idProf}/ressource/{idRessource}")
+    public List<ClasseDTO> getClassesByProfAndRessource(@PathVariable Integer idProf, @PathVariable Integer idRessource) {
+        return classeService.getClassesByProfAndRessource(idProf, idRessource);
+    }
 }

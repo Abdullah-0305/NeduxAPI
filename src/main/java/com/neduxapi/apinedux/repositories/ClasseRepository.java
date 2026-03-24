@@ -37,4 +37,10 @@ public interface ClasseRepository extends JpaRepository<Classe, Integer> {
     @Modifying
     @Query(value = "DELETE FROM devoir_classes WHERE id_classe = :id", nativeQuery = true)
     void deleteLiensDevoirs(@Param("id") Integer id);
+
+    @Query("SELECT DISTINCT c FROM Classe c " +
+            "JOIN c.ressources r " +
+            "JOIN Prof p ON r MEMBER OF p.ressources " +
+            "WHERE p.idUtilisateur = :idProf AND r.idRessources = :idRessource")
+    List<Classe> findClassesByProfIdAndRessourceId(@Param("idProf") Integer idProf, @Param("idRessource") Integer idRessource);
 }

@@ -82,4 +82,9 @@ public class ClasseService {
             classeRepository.deleteById(id);
         }
     }
+
+    public List<ClasseDTO> getClassesByProfAndRessource(Integer idProf, Integer idRessource) {
+        return classeRepository.findClassesByProfIdAndRessourceId(idProf, idRessource)
+                .stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
 }
