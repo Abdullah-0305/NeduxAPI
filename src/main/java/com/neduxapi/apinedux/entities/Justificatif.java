@@ -33,12 +33,14 @@ public class Justificatif {
     @JoinColumn(name = "id_etudiant")
     private Etudiant etudiant;
 
-    // CORRECTION : Les justificatifs contrôlent maintenant la cascade
-    @OneToMany(mappedBy = "justificatif", cascade = CascadeType.ALL)
+    // CORRECTION : On RETIRE le cascade = CascadeType.ALL
+    // On peut utiliser PERSIST/MERGE si besoin, mais surtout pas REMOVE.
+    // Le plus simple et sûr ici est de ne mettre aucune cascade.
+    @OneToMany(mappedBy = "justificatif")
     @JsonIgnore
     private List<Assiduite> absences;
 
-    @OneToMany(mappedBy = "justificatif", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "justificatif")
     @JsonIgnore
     private List<Retard> retards;
 }
