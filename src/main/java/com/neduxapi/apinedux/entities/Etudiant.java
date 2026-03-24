@@ -1,12 +1,10 @@
 package com.neduxapi.apinedux.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.neduxapi.apinedux.entities.Utilisateur;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.util.List;
 
 @Entity
@@ -20,17 +18,32 @@ public class Etudiant extends Utilisateur {
 
     @ManyToOne
     @JoinColumn(name = "id_classe")
-    private Classe classe; // Lien vers la structure qu'on a créé
+    private Classe classe;
 
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private List<Assiduite> absences; // Pour le module assiduité
+    private List<Assiduite> absences;
+
+    // CORRECTION : Ajout des Retards en cascade
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Retard> retards;
 
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    private List<Evalue> notes; // Pour le module résultats
+    private List<Evalue> notes;
 
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Compose> composes;
+
+    // CORRECTION : Cascade pour les documents
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<DocumentEtudiant> documents;
+
+    // CORRECTION : Cascade pour les justificatifs
+    @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Justificatif> justificatifs;
 }

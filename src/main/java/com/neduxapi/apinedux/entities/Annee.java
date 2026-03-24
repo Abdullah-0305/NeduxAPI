@@ -10,19 +10,18 @@ import java.util.List;
 @Table(name = "annees")
 @Getter @Setter
 public class Annee {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idAnnee;
 
     @Column(name = "libelle_annee", length = 50, nullable = false)
-    private String libelleAnnee; // ex: "2025-2026"
+    private String libelleAnnee;
 
     @Column(name = "est_active")
-    private boolean estActive = false; // Pour savoir quelle année charger par défaut
+    private boolean estActive = false;
 
-    // Lien inverse vers les classes pour la visibilité
-    @OneToMany(mappedBy = "annee")
+    // CORRECTION : Cascade ajoutée
+    @OneToMany(mappedBy = "annee", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Classe> classes;
 }

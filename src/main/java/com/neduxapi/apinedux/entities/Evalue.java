@@ -3,7 +3,6 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "evaluations")
@@ -11,9 +10,9 @@ import java.time.LocalDate;
 public class Evalue {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer idEvalue; // Correspond à idNote dans ton front
+    private Integer idEvalue;
 
-    private Double note;      // "valeur" (peut être null si pas saisie)
+    private Double note;
 
     @ManyToOne
     @JoinColumn(name = "id_etudiant")
@@ -21,5 +20,5 @@ public class Evalue {
 
     @ManyToOne
     @JoinColumn(name = "id_note_generale")
-    private Notes notesGenerale; // Lien vers le contrôle (idControle)
+    private Notes notesGenerale;
 }

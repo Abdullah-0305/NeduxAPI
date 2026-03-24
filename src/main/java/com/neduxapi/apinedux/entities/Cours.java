@@ -17,32 +17,29 @@ public class Cours {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCours;
 
-    private LocalDate jourSemaine; // La date précise du cours
+    private LocalDate jourSemaine;
     private LocalTime heureDebut;
     private LocalTime heureFin;
 
     private String note;
     private String fichier;
 
-    // --- RELATIONS ESSENTIELLES POUR NEDUX ---
-
     @ManyToOne
     @JoinColumn(name = "id_salle")
-    private Salle salle; // Lieu du cours
+    private Salle salle;
 
     @ManyToOne
     @JoinColumn(name = "id_ressources")
-    private Ressources ressource; // La matière enseignée
+    private Ressources ressource;
 
     @ManyToOne
     @JoinColumn(name = "id_prof")
-    private Prof prof; // L'enseignant qui donne le cours
+    private Prof prof;
 
     @ManyToOne
     @JoinColumn(name = "id_classe")
-    private Classe classe; // La classe qui suit le cours
+    private Classe classe;
 
-    // Lien inverse pour l'appel (Assiduité)
     @OneToMany(mappedBy = "cours", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Assiduite> appels;

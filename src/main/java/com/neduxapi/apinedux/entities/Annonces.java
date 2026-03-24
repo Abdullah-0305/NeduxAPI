@@ -21,8 +21,6 @@ public class Annonces {
     private String contenu;
 
     private LocalDateTime datePublication = LocalDateTime.now();
-
-    // Cible : "TOUT_LE_MONDE", "PROFESSEURS", "ELEVES"
     private String cible;
 
     @ManyToOne
@@ -33,8 +31,7 @@ public class Annonces {
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    // Relation pour gérer le "Lu" par utilisateur
-    @OneToMany(mappedBy = "annonce", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "annonce", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<AnnonceVue> lectures;
 }

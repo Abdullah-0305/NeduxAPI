@@ -16,28 +16,29 @@ public class Justificatif {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idJustificatif;
 
-    private String description; // Ex: "Certificat médical pour grippe"
+    private String description;
 
     @Column(length = 50)
-    private String statut; // "EN_ATTENTE", "VALIDE", "REFUSE"
+    private String statut;
 
     private LocalDate dateDepot;
-
     private LocalDate dateValidation;
-
-    // AJOUT : URL du document (photo ou PDF) indispensable pour la vérification
     private String urlDocument;
 
     @ManyToOne
     @JoinColumn(name = "id_admin")
-    private Admin admin; // L'admin qui a traité la demande
+    private Admin admin;
 
     @ManyToOne
     @JoinColumn(name = "id_etudiant")
-    private Etudiant etudiant; // L'étudiant qui a déposé le justificatif
+    private Etudiant etudiant;
 
-    // Lien inverse vers les absences liées à ce document
-    @OneToMany(mappedBy = "justificatif")
+    // CORRECTION : Les justificatifs contrôlent maintenant la cascade
+    @OneToMany(mappedBy = "justificatif", cascade = CascadeType.ALL)
     @JsonIgnore
     private List<Assiduite> absences;
+
+    @OneToMany(mappedBy = "justificatif", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Retard> retards;
 }

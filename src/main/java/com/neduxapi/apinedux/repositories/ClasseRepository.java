@@ -3,6 +3,7 @@ package com.neduxapi.apinedux.repositories;
 import com.neduxapi.apinedux.entities.Annee;
 import com.neduxapi.apinedux.entities.Classe;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -28,4 +29,12 @@ public interface ClasseRepository extends JpaRepository<Classe, Integer> {
             "JOIN Prof p ON r MEMBER OF p.ressources " +
             "WHERE p.idUtilisateur = :idProf")
     List<Classe> findClassesByProfId(@Param("idProf") Integer idProf);
+
+    @Modifying
+    @Query(value = "DELETE FROM classe_ressources WHERE id_classe = :id", nativeQuery = true)
+    void deleteLiensRessources(@Param("id") Integer id);
+
+    @Modifying
+    @Query(value = "DELETE FROM devoir_classes WHERE id_classe = :id", nativeQuery = true)
+    void deleteLiensDevoirs(@Param("id") Integer id);
 }

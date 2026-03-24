@@ -23,17 +23,32 @@ public class Ressources {
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    @ManyToMany(mappedBy = "ressources") // Le nom exact dans ton entité Prof
+    @ManyToMany(mappedBy = "ressources")
     @JsonIgnore
     private List<Prof> professeurs;
 
-    // Déjà présent dans ton code
+    // CORRECTION : Inverse du ManyToMany Classe
+    @ManyToMany(mappedBy = "ressources")
+    @JsonIgnore
+    private List<Classe> classes;
+
     @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DossierRessource> dossiers;
 
-    // --- AJOUTER CECI ---
-    // On ajoute la liste des cours pour permettre la suppression en cascade
-    @JsonIgnore // Important pour éviter les boucles infinies JSON
+    @JsonIgnore
     @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Cours> cours;
+
+    // CORRECTION : Supprimer une ressource supprime ses devoirs, notes et fichiers libres
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Devoir> devoirs;
+
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Notes> notes;
+
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<FichierRessource> fichiers;
 }

@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,9 +15,9 @@ public class DocumentEtudiant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idDocument;
 
-    private String nomOriginal; // ex: "CNI_recto.pdf"
-    private String nomStockage; // ex: "DOC_6_1710782400_CNI_recto.pdf"
-    private String typeDocument; // ex: "Identité", "Scolarité", "Autre"
+    private String nomOriginal;
+    private String nomStockage;
+    private String typeDocument;
     private LocalDateTime dateDepot;
 
     @ManyToOne

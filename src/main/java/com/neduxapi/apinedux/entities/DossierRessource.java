@@ -3,7 +3,6 @@ package com.neduxapi.apinedux.entities;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.List;
 
 @Entity
@@ -16,7 +15,7 @@ public class DossierRessource {
     private Integer idDossier;
 
     private String nom;
-    private String path; // Chemin physique/logique sur le serveur
+    private String path;
 
     @ManyToOne
     @JoinColumn(name = "id_parent")

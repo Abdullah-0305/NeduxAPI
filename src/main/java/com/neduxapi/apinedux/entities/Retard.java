@@ -14,11 +14,11 @@ public class Retard {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idRetard;
 
-    private LocalDateTime dateHeurePrevue; // Heure où le cours commençait
-    private LocalDateTime dateHeureArrivee; // Heure réelle d'arrivée de l'élève
+    private LocalDateTime dateHeurePrevue;
+    private LocalDateTime dateHeureArrivee;
 
     @Column(length = 50)
-    private String statut; // "Justifié", "Non justifié", "En attente"
+    private String statut;
 
     private String motif;
 
@@ -26,7 +26,8 @@ public class Retard {
     @JoinColumn(name = "id_etudiant")
     private Etudiant etudiant;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    // CORRECTION : Même chose, on retire la cascade ici
+    @ManyToOne
     @JoinColumn(name = "id_justificatif")
     private Justificatif justificatif;
 }

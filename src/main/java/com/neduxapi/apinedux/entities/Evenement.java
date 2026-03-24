@@ -9,12 +9,13 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "evenements")
 @Getter @Setter
+@NoArgsConstructor
 public class Evenement {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEvenement;
 
-    @Column(name = "titre") // Force le nom en BD
+    @Column(name = "titre")
     private String titre;
 
     @Column(name = "type_evenement")

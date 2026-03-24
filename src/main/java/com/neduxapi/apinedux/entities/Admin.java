@@ -1,11 +1,8 @@
 package com.neduxapi.apinedux.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.List;
 
 @Entity
 @Table(name = "admin")
@@ -13,6 +10,5 @@ import java.util.List;
 @DiscriminatorValue("ADMIN")
 @Getter @Setter
 public class Admin extends Utilisateur {
-
-    private String poste; // ex: "Secrétaire de filière"
+    private String poste;
 }

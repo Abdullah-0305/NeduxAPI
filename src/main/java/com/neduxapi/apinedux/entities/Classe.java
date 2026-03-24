@@ -27,7 +27,6 @@ public class Classe {
     @JoinColumn(name = "id_annee", nullable = false)
     private Annee annee;
 
-    // AJOUT : La table de jointure pour les matières de la classe
     @ManyToMany
     @JoinTable(
             name = "classe_ressources",
@@ -36,11 +35,22 @@ public class Classe {
     )
     private List<Ressources> ressources = new java.util.ArrayList<>();
 
+    // CORRECTION : Permet de voir les devoirs liés pour la rupture ManyToMany si besoin
+    @ManyToMany(mappedBy = "classes")
+    @JsonIgnore
+    private List<Devoir> devoirs;
+
+    // CORRECTION : Set à null (ou supprime) les étudiants si la classe est détruite
     @OneToMany(mappedBy = "classe")
     @JsonIgnore
     private List<Etudiant> etudiants;
 
-    @OneToMany(mappedBy = "classe")
+    // CORRECTION : Cascade ajoutée
+    @OneToMany(mappedBy = "classe", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Cours> cours;
+
+    @OneToMany(mappedBy = "classe", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Notes> notes;
 }

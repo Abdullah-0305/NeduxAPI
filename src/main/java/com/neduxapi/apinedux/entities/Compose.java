@@ -22,9 +22,6 @@ public class Compose {
     private Etudiant etudiant;
 
     private String role;
-
     private LocalDate dateAdhesion;
-
-    // "EN_ATTENTE", "VALIDE", "REFUSE" pour gérer les demandes d'adhésion
     private String statut;
 }

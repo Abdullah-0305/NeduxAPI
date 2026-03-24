@@ -16,16 +16,15 @@ public class Salle {
     private Integer idSalle;
 
     @Column(name = "numero_salle", length = 50, nullable = false)
-    private String numeroSalle; // ex: "Salle 201"
+    private String numeroSalle;
 
     @Column(name = "type_salle", length = 50)
-    private String typeSalle; // ex: "Amphi", "TP Informatique"
+    private String typeSalle;
 
-    // AJOUT : Capacité pour aider l'admin à planifier les cours
     private Integer capacite;
 
-    // Lien inverse vers les cours pour la cohérence JPA
-    @OneToMany(mappedBy = "salle")
+    // CORRECTION : Cascade ajoutée pour éviter les erreurs FK si on détruit la salle
+    @OneToMany(mappedBy = "salle", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Cours> cours;
 }

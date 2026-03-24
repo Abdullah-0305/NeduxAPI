@@ -4,11 +4,13 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.List;
 
 @Entity
 @Table(name = "utilisateur")
-@Inheritance(strategy = InheritanceType.JOINED) // Stratégie pour le triangle jaune
-@DiscriminatorColumn(name = "type_utilisateur") // Colonne technique pour différencier les profils
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "type_utilisateur")
 @Getter @Setter
 @NoArgsConstructor
 public class Utilisateur {
@@ -44,17 +46,20 @@ public class Utilisateur {
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    // Dans Utilisateur.java
+    // CORRECTION : Cascade pour que la suppression d'un utilisateur nettoie ses vues et annonces
+    @OneToMany(mappedBy = "utilisateur", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<AnnonceVue> annoncesLues;
 
-    @Transient // Cette annotation dit à Hibernate de ne pas créer de colonne "role"
+    @OneToMany(mappedBy = "expediteur", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Annonces> annoncesPubliees;
+
+    @Transient
     public String getRole() {
-        if (this instanceof Admin) {
-            return "ADMIN";
-        } else if (this instanceof Prof) {
-            return "PROFESSEUR";
-        } else if (this instanceof Etudiant) {
-            return "ELEVE";
-        }
+        if (this instanceof Admin) return "ADMIN";
+        else if (this instanceof Prof) return "PROFESSEUR";
+        else if (this instanceof Etudiant) return "ELEVE";
         return "USER";
     }
 }

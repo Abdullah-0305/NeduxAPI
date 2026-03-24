@@ -16,20 +16,31 @@ public class Etablissement {
     private Integer idEtablissement;
 
     @Column(unique = true, nullable = false)
-    private String codeEtablissement; // Le "Nexus" pour l'inscription
+    private String codeEtablissement;
 
     private String nomEtablissement;
     private String adresse;
     private String ville;
     private String telephone;
 
-    // Les utilisateurs rattachés (Admins, Profs, Etudiants)
-    @OneToMany(mappedBy = "etablissement")
+    // CORRECTION : Ajout de TOUS les CascadeType.ALL pour pouvoir clean un établissement
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Utilisateur> utilisateurs;
 
-    // Les clubs/associations de l'école
-    @OneToMany(mappedBy = "etablissement")
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<ClubAsso> clubs;
+
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Classe> classes;
+
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Ressources> ressources;
+
+    @OneToMany(mappedBy = "etablissement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Evenement> evenements;
 }

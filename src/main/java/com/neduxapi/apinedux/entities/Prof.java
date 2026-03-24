@@ -5,12 +5,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
-import org.hibernate.engine.internal.Cascade;
-
 import java.util.List;
 
 @Entity
-@Table(name = "enseignants") // Plus explicite pour le panel admin
+@Table(name = "enseignants")
 @PrimaryKeyJoinColumn(name = "id_utilisateur")
 @DiscriminatorValue("PROF")
 @Getter @Setter
@@ -30,4 +28,9 @@ public class Prof extends Utilisateur {
     @OneToMany(mappedBy = "prof", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<Cours> coursDonnes;
+
+    // CORRECTION : Cascade pour supprimer les devoirs créés si le prof est supprimé
+    @OneToMany(mappedBy = "prof", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Devoir> devoirs;
 }

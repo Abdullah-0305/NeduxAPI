@@ -20,7 +20,6 @@ public class ClubAsso {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    // CHANGEMENT ICI : Liaison avec l'entité Etudiant
     @ManyToOne
     @JoinColumn(name = "id_responsable")
     private Etudiant responsable;
@@ -30,7 +29,6 @@ public class ClubAsso {
     private String iconName;
     private String gradientStart;
     private String gradientEnd;
-
     private String approvalStatus = "PENDING";
 
     @Column(columnDefinition = "TEXT")

@@ -13,12 +13,12 @@ import java.util.List;
 public class Notes {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer idNote; // Correspond à idControle dans ton front
+    private Integer idNote;
 
-    private String nomDevoir;      // "titre" dans le front
-    private Double coefficient;    // Coeff du devoir
-    private Double noteMax;        // "noteSur" (ex: 20)
-    private LocalDate dateSaisie;  // Date du devoir
+    private String nomDevoir;
+    private Double coefficient;
+    private Double noteMax;
+    private LocalDate dateSaisie;
     private String appreciation;
 
     @ManyToOne
