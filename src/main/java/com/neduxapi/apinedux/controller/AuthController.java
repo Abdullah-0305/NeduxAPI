@@ -11,8 +11,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -59,6 +61,9 @@ public class AuthController {
             response.put("id", user.getIdUtilisateur());
             response.put("username", user.getNomUtilisateur());
             response.put("role", user.getRole()); // Utilise ta méthode getRole() ou getSimpleName
+            response.put("telephone", user.getTelephone());
+            response.put("adresse", user.getAdresse());
+            response.put("profilePicture", user.getProfilePicture());
 
             // --- AJOUT SPÉCIFIQUE ÉTUDIANT ---
             if (user instanceof Etudiant etu) {
@@ -130,5 +135,54 @@ public class AuthController {
         user.setMotDePasse(request.getMotDePasse()); // Sera hashé par le service
         user.setMail(request.getMail());
         user.setEtablissement(etab);
+    }
+
+    @Operation(summary = "Modifier son mot de passe (Tous rôles)")
+    @PatchMapping("/account/password")
+    public ResponseEntity<?> changePassword(
+            @RequestParam Integer idUser,
+            @RequestBody Map<String, String> passwords) {
+        try {
+            utilisateurService.updatePassword(
+                    idUser,
+                    passwords.get("oldPassword"),
+                    passwords.get("newPassword")
+            );
+            return ResponseEntity.ok(Map.of("message", "Mot de passe mis à jour avec succès"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @Operation(summary = "Modifier ses informations de profil (Tous rôles)")
+    @PatchMapping("/account/profile")
+    public ResponseEntity<?> updateProfile(
+            @RequestParam Integer idUser,
+            @RequestBody Map<String, String> data) {
+        try {
+            Utilisateur updated = utilisateurService.updateProfile(
+                    idUser,
+                    data.get("mail"),
+                    data.get("telephone"),
+                    data.get("adresse")
+            );
+            // On retourne un message de succès simple
+            return ResponseEntity.ok(Map.of("message", "Profil mis à jour"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @Operation(summary = "Uploader une photo de profil")
+    @PostMapping(value = "/account/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> uploadProfilePicture(
+            @RequestParam Integer idUser,
+            @RequestPart("file") MultipartFile file) {
+        try {
+            String path = utilisateurService.updateProfilePicture(idUser, file);
+            return ResponseEntity.ok(Map.of("profilePicture", path));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

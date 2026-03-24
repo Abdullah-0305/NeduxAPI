@@ -38,6 +38,8 @@ public class Utilisateur {
     @Column(nullable = false, unique = true, length = 50)
     private String nomUtilisateur;
 
+    private String profilePicture;
+
     @ManyToOne
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
