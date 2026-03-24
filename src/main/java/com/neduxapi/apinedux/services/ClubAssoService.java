@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -75,17 +76,26 @@ public class ClubAssoService {
         clubAssoRepository.deleteById(id);
     }
 
+    // Version principale utilisée pour le mapping interne
     public ClubResponseDTO mapToDTO(ClubAsso club) {
+        return mapToDTO(club, null); // Appelle la version avec idLogue à null par défaut
+    }
+
+    // Version avec idLogue pour les filtres et le dashboard
+    public ClubResponseDTO mapToDTO(ClubAsso club, Integer idLogue) {
         String nomResponsable = "Inconnu";
         if (club.getResponsable() != null) {
             nomResponsable = club.getResponsable().getPrenom() + " " + club.getResponsable().getNom();
         }
 
         // --- MAPPING DES MEMBRES ---
-        List<MemberDTO> membresDTO = null;
+        List<MemberDTO> membresDTO = new ArrayList<>();
         if (club.getMembres() != null) {
             membresDTO = club.getMembres().stream()
-                    .filter(m -> "VALIDE".equals(m.getStatut())) // On ne prend que les membres acceptés
+                    .filter(m ->
+                            "VALIDE".equals(m.getStatut()) ||
+                                    (idLogue != null && m.getEtudiant().getIdUtilisateur().equals(idLogue))
+                    )
                     .map(m -> new MemberDTO(
                             m.getId(),
                             m.getEtudiant().getIdUtilisateur(),
@@ -93,7 +103,7 @@ public class ClubAssoService {
                             m.getEtudiant().getPrenom(),
                             m.getEtudiant().getMail(),
                             m.getRole(),
-                            m.getDateAdhesion().toString(),
+                            m.getDateAdhesion() != null ? m.getDateAdhesion().toString() : "",
                             m.getStatut()
                     )).collect(Collectors.toList());
         }
@@ -112,7 +122,7 @@ public class ClubAssoService {
                 club.getMotivation(),
                 club.getReasonRejection(),
                 Boolean.TRUE.equals(club.getEstPublic()),
-                membresDTO // On passe la liste ici
+                membresDTO
         );
     }
 
@@ -136,30 +146,24 @@ public class ClubAssoService {
         List<ClubAsso> allApproved = clubAssoRepository.findByEtablissement_IdEtablissementAndApprovalStatus(idEtab, "APPROVED");
 
         if ("my-clubs".equalsIgnoreCase(filter)) {
-            // Un club est "à moi" si :
-            // 1. J'en suis le responsable
-            // 2. OU je suis un membre avec le statut "VALIDE"
             return allApproved.stream()
                     .filter(c -> (c.getResponsable() != null && c.getResponsable().getIdUtilisateur().equals(idEtudiant)) ||
                             c.getMembres().stream().anyMatch(m ->
                                     m.getEtudiant().getIdUtilisateur().equals(idEtudiant) && "VALIDE".equals(m.getStatut())))
-                    .map(this::mapToDTO)
+                    .map(c -> this.mapToDTO(c, idEtudiant)) // Utilise l'idLogue
                     .collect(Collectors.toList());
         }
 
         if ("discover".equalsIgnoreCase(filter)) {
-            // Un club est à "découvrir" si :
-            // 1. Je ne suis PAS responsable
-            // 2. ET je ne suis PAS un membre déjà "VALIDE" (on peut garder les EN_ATTENTE ici ou les exclure aussi)
             return allApproved.stream()
                     .filter(c -> (c.getResponsable() == null || !c.getResponsable().getIdUtilisateur().equals(idEtudiant)) &&
                             c.getMembres().stream().noneMatch(m ->
-                                    m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
-                    .map(this::mapToDTO)
+                                    m.getEtudiant().getIdUtilisateur().equals(idEtudiant) && "VALIDE".equals(m.getStatut())))
+                    .map(c -> this.mapToDTO(c, idEtudiant)) // Utilise l'idLogue
                     .collect(Collectors.toList());
         }
 
-        return allApproved.stream().map(this::mapToDTO).collect(Collectors.toList());
+        return allApproved.stream().map(c -> this.mapToDTO(c, idEtudiant)).collect(Collectors.toList());
     }
 
     @Transactional
