@@ -154,7 +154,7 @@ public class ClubAssoService {
             return allApproved.stream()
                     .filter(c -> (c.getResponsable() == null || !c.getResponsable().getIdUtilisateur().equals(idEtudiant)) &&
                             c.getMembres().stream().noneMatch(m ->
-                                    m.getEtudiant().getIdUtilisateur().equals(idEtudiant) && "VALIDE".equals(m.getStatut())))
+                                    m.getEtudiant().getIdUtilisateur().equals(idEtudiant)))
                     .map(this::mapToDTO)
                     .collect(Collectors.toList());
         }
