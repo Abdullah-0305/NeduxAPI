@@ -57,10 +57,19 @@ public class RessourcesService {
 
     @Transactional
     public void supprimerParNom(String titre) {
+        // 1. Récupérer la ressource
         Ressources res = ressourcesRepository.findByTitre(titre)
-                .orElseThrow(() -> new RuntimeException("Ressource non trouvée avec le titre : " + titre));
+                .orElseThrow(() -> new RuntimeException("Ressource non trouvée : " + titre));
 
-        // 2. Suppression effective
+        // 2. FORCER LA SUPPRESSION DES LIENS EN BASE DE DONNÉES
+        // On détruit les liens côté Professeurs
+        ressourcesRepository.deleteLiensProfesseurs(res.getIdRessources());
+
+        // On détruit les liens côté Classes (L'erreur actuelle)
+        ressourcesRepository.deleteLiensClasses(res.getIdRessources());
+
+        // 3. SUPPRESSION FINALE
+        // La ressource est totalement isolée, on peut la supprimer en paix !
         ressourcesRepository.delete(res);
     }
 }

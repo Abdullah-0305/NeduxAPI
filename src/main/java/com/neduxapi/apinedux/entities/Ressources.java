@@ -23,7 +23,17 @@ public class Ressources {
     @JoinColumn(name = "id_etablissement")
     private Etablissement etablissement;
 
-    // Dossiers racines de la ressource (ceux qui n'ont pas de parent)
-    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL)
+    @ManyToMany(mappedBy = "ressources") // Le nom exact dans ton entité Prof
+    @JsonIgnore
+    private List<Prof> professeurs;
+
+    // Déjà présent dans ton code
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DossierRessource> dossiers;
+
+    // --- AJOUTER CECI ---
+    // On ajoute la liste des cours pour permettre la suppression en cascade
+    @JsonIgnore // Important pour éviter les boucles infinies JSON
+    @OneToMany(mappedBy = "ressource", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Cours> cours;
 }
